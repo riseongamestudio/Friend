@@ -4,7 +4,7 @@
   "displayName": "RiseOn Friends",
   "description": "Platform friends, explicit consent, and native friend request UI",
   "unity": "6000.3",
-  "documentationUrl": "https://github.com/riseongamestudio/Friends/blob/v3.0.1/README.md",
+  "documentationUrl": "https://github.com/riseongamestudio/Friend/blob/v3.0.1/README.md",
   "author": {
     "name": "RiseOn"
   },
@@ -23,6 +23,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/riseongamestudio/Friends.git"
+    "url": "https://github.com/riseongamestudio/Friend.git"
   }
 }
