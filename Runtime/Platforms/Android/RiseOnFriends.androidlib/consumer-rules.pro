@@ -1,1 +1,1 @@
--keep class com.riseon.friends.** { *; }
+-keep class com.riseon.friend.** { *; }

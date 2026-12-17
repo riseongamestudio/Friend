@@ -1,6 +1,5 @@
-# Đóng góp
+# Contributing
 
-Tác giả và reviewer đọc [luật RiseOn](https://github.com/riseongamestudio/upm/blob/f2dcb42dfeb35108ad7bb104513df4f76eb5b317/CONTRIBUTING.md), kiểm sandbox và ghi thay đổi trong CHANGELOG trước khi phát hành.
+Authors and reviewers must follow the [RiseOn contribution rules](https://github.com/riseongamestudio/upm/blob/6d334afd277a72a5e6a8afefeaa502de2e718e6f/CONTRIBUTING.md), check the sandbox, and record changes in CHANGELOG before release.
 
-
-Người kiểm chạy contract checks bằng .NET SDK 9.0.321 từ repo Auth: `dotnet run --project Tests~/ActionContracts/ActionContractChecks.csproj -c Release -- <Auth> <Friends> <Leaderboard>`. Roslyn kiểm nguồn tên thao tác trên toàn source C# và tài liệu; mutation checks đưa lỗi vào file mới để kiểm bộ chặn. Người bảo trì sửa tên trong FriendsActions và cập nhật tài liệu cùng lượt.
+Reviewers run the action contract checks from the Auth repository using .NET SDK 9.0.321: `dotnet run --project Tests~/ActionContracts/ActionContractChecks.csproj -c Release -- <Auth> <Friend> <Leaderboard>`. Use an isolated .NET environment as required by the tooling. Roslyn checks action names across C# source and documentation; mutation checks insert defects into new files to verify rejection. Maintainers must update FriendsActions and the corresponding documentation together.

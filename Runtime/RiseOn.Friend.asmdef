@@ -1,9 +1,9 @@
 {
-  "name": "RiseOn.Friends",
-  "rootNamespace": "RiseOn.Friends",
+  "name": "RiseOn.Friend",
+  "rootNamespace": "RiseOn.Friend",
   "references": [
     "RiseOn.Auth",
-    "RiseOn.Bootstrapper"
+    "RiseOn.Bootstrap"
   ],
   "includePlatforms": [],
   "defineConstraints": [

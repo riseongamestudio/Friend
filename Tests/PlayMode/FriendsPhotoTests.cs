@@ -5,7 +5,7 @@ using NUnit.Framework;
 using RiseOn.Auth;
 using UnityEngine.TestTools;
 
-namespace RiseOn.Friends.PlayTests {
+namespace RiseOn.Friend.PlayTests {
     internal sealed class FriendsPhotoTests {
         [UnityTest] public IEnumerator RevocationDropsLatePhotoBytes() { return Photo(false); }
         [UnityTest] public IEnumerator RevocationPreservesNativePhotoFailure() { return Photo(true); }

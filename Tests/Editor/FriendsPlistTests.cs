@@ -2,10 +2,10 @@
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
-using RiseOn.Friends.Editor;
+using RiseOn.Friend.Editor;
 using UnityEditor.Build;
 
-namespace RiseOn.Friends.Tests {
+namespace RiseOn.Friend.Tests {
     internal sealed class FriendsPlistTests {
         private string path;
         [SetUp] public void Setup() { path = Path.Combine(Path.GetTempPath(), "friends-" + Guid.NewGuid() + ".plist"); File.WriteAllText(path, "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>Other</key><string>Keep</string></dict></plist>"); }

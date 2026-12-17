@@ -1,0 +1,16 @@
+{
+  "name": "RiseOn.Friend.Requirements",
+  "rootNamespace": "RiseOn.Friend.Requirements",
+  "references": [],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

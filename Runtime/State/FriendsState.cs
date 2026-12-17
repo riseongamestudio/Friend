@@ -1,4 +1,4 @@
-﻿namespace RiseOn.Friends {
+﻿namespace RiseOn.Friend {
     public sealed class FriendsState {
         public FriendsAccess Access { get; }
         public long Generation { get; }

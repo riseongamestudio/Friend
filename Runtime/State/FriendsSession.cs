@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using RiseOn.Auth;
 
-namespace RiseOn.Friends {
+namespace RiseOn.Friend {
     internal sealed class FriendsSession : IDisposable {
         private readonly IFriendsPlatform platform;
         private readonly Func<long, Task<FriendsError>> validate;
@@ -27,6 +27,7 @@ namespace RiseOn.Friends {
             SetAuth(auth.Status, auth.Platform, auth.Generation);
         }
         internal void SetAuth(AuthStatus status, AuthPlatform authPlatform, long generation) {
+            if (disposed) return;
             this.authPlatform = authPlatform;
             var connected = status is AuthStatus.SignedIn;
             if (State.Generation == generation && signedIn == connected) return;
@@ -44,24 +45,38 @@ namespace RiseOn.Friends {
             try { while (notifications.Count > 0) { var state = notifications.Dequeue(); foreach (var observer in observers.ToArray()) observer.Deliver(state); } }
             finally { dispatching = false; }
         }
-        private void Invalidate(FriendsInvalidation reason, long? generation = null, FriendsAccess? access = null) {
-            ++epoch; query = null; cursor = null; overflow.Clear(); more = false; refreshed = null;
+        private long Invalidate(FriendsInvalidation reason, long? generation = null, FriendsAccess? access = null) {
+            var stamp = ++epoch; query = null; cursor = null; overflow.Clear(); more = false; refreshed = null;
             foreach (var photo in photos) photo.ClearPhoto(); photos.Clear(); platform.Invalidate();
             Publish(access ?? State.Access, reason: reason, generation: generation);
+            return stamp;
         }
-        private void Access(FriendsAccess access, FriendsError error = null) {
-            if (State.Access != access) Invalidate(FriendsInvalidation.AccessChanged, access: access);
+        private bool Owns(long stamp) { return !disposed && epoch == stamp; }
+        private FriendsResult<T> Stale<T>(string operation) { return new(new FriendsError(FriendsCode.StaleSession, operation, platform.Platform)); }
+        private bool Access(FriendsAccess access, FriendsError error = null) {
+            var stamp = epoch;
+            if (State.Access != access) { stamp = Invalidate(FriendsInvalidation.AccessChanged, access: access); if (!Owns(stamp)) return false; }
             if (error != null || State.Error != null) Publish(access, error);
+            return Owns(stamp);
         }
         private bool Expired => platform.Platform is AuthPlatform.Android && refreshed.HasValue && now().Date >= refreshed.Value.Date.AddDays(30);
-        private void Expire() { if (Expired) Invalidate(FriendsInvalidation.Expired); }
+        private bool Expire() { return !Expired || Owns(Invalidate(FriendsInvalidation.Expired)); }
         private FriendsResult<T> Fail<T>(FriendsCode code, string operation, string message = null) {
-            var error = new FriendsError(code, operation, platform.Platform, message); Publish(State.Access, error); return new(error);
+            var stamp = epoch;
+            var error = new FriendsError(code, operation, platform.Platform, message); Publish(State.Access, error); return Owns(stamp) ? new(error) : Stale<T>(operation);
         }
         private FriendsResult<T> NativeFailure<T>(FriendsError error) {
             if (error.Code is FriendsCode.StaleSession) return new(error);
             var access = error.Code switch { FriendsCode.ConsentRequired => FriendsAccess.ConsentRequired, FriendsCode.Denied => FriendsAccess.Denied, FriendsCode.Restricted => FriendsAccess.Restricted, FriendsCode.Unsupported => FriendsAccess.Unsupported, _ => State.Access };
-            Access(access, error); return new(error);
+            return Access(access, error) ? new(error) : Stale<T>(error.Operation);
+        }
+        private async Task<FriendsResult<T>> Native<T>(Func<Task<FriendsResult<T>>> action, string operation) {
+            var stamp = epoch;
+            try { return await action(); }
+            catch (Exception error) {
+                return new(new FriendsError(disposed || stamp != epoch ? FriendsCode.StaleSession : FriendsCode.Configuration, operation, platform.Platform,
+                    disposed || stamp != epoch ? null : error.Message, disposed || stamp != epoch ? null : error.GetType().FullName));
+            }
         }
         private async Task<FriendsError> Guard(string operation) {
             if (platform.Platform is AuthPlatform.Unsupported) return new(FriendsCode.Unsupported, operation, platform.Platform);
@@ -70,7 +85,7 @@ namespace RiseOn.Friends {
             var valid = await validate(generation);
             if (disposed || !signedIn || State.Generation != generation) return new(FriendsCode.StaleSession, operation, platform.Platform);
             if (valid != null) return new(valid.Code, operation, platform.Platform, valid.Message, valid.VendorDomain, valid.VendorCode);
-            if (platform.Platform != authPlatform) return new(FriendsCode.Configuration, operation, platform.Platform, "Friends and Auth must use the same platform.");
+            if (platform.Platform != authPlatform) return new(FriendsCode.Configuration, operation, platform.Platform, "Friend and Auth must use the same platform.");
             return null;
         }
         internal async Task<FriendsResult<FriendPage>> Load(int count, FriendCursor next, bool force) {
@@ -80,31 +95,31 @@ namespace RiseOn.Friends {
             busy = true;
             try {
                 var error = await Guard(operation); if (error != null) return NativeFailure<FriendPage>(error);
-                Expire();
+                if (!Expire()) return Stale<FriendPage>(operation);
                 if (next != null && (next != cursor || next.query != query)) return Fail<FriendPage>(FriendsCode.StaleCursor, operation);
                 var stamp = epoch;
-                var access = await platform.CheckAccess();
+                var access = await Native(() => platform.CheckAccess(), "CheckAccess");
                 if (disposed || epoch != stamp) return new(new FriendsError(FriendsCode.StaleSession, operation, platform.Platform));
                 if (!access.Succeeded) return NativeFailure<FriendPage>(access.Error);
                 if (access.Value is not (FriendsAccess.Granted or FriendsAccess.Unknown)) return NativeFailure<FriendPage>(new(AccessCode(access.Value), operation, platform.Platform));
                 // A permission transition invalidates a previous query before any new data is published.
-                if (access.Value is FriendsAccess.Granted) Access(FriendsAccess.Granted);
+                if (access.Value is FriendsAccess.Granted && !Access(FriendsAccess.Granted)) return Stale<FriendPage>(operation);
                 if (next != null && next != cursor) return Fail<FriendPage>(FriendsCode.StaleCursor, operation);
                 var first = next == null;
                 var forceNative = force || (platform.Platform is AuthPlatform.Android && !refreshed.HasValue);
                 var previousRefresh = refreshed;
-                if (first) { Invalidate(FriendsInvalidation.Reloaded); refreshed = previousRefresh; query = new object(); }
+                if (first) { if (!Owns(Invalidate(FriendsInvalidation.Reloaded))) return Stale<FriendPage>(operation); refreshed = previousRefresh; query = new object(); }
                 stamp = epoch;
                 if (overflow.Count < count && (first || more)) {
-                    var result = await platform.Load(count, first, forceNative);
+                    var result = await Native(() => platform.Load(count, first, forceNative), operation);
                     if (disposed || epoch != stamp) return new(new FriendsError(FriendsCode.StaleSession, operation, platform.Platform));
                     if (!result.Succeeded) return NativeFailure<FriendPage>(result.Error);
-                    if (first && forceNative && !result.Value.fresh) { Invalidate(FriendsInvalidation.Expired); return Fail<FriendPage>(FriendsCode.Unavailable, operation, "The native refresh returned stale data."); }
-                    if (State.Access is not FriendsAccess.Granted) Publish(FriendsAccess.Granted);
+                    if (first && forceNative && !result.Value.fresh) { if (!Owns(Invalidate(FriendsInvalidation.Expired))) return Stale<FriendPage>(operation); return Fail<FriendPage>(FriendsCode.Unavailable, operation, "The native refresh returned stale data."); }
+                    if (State.Access is not FriendsAccess.Granted) { Publish(FriendsAccess.Granted); if (!Owns(stamp)) return Stale<FriendPage>(operation); }
                     foreach (var record in result.Value.players) overflow.Enqueue(record);
                     more = result.Value.more;
                     if (first && result.Value.fresh) refreshed = now();
-                    if (platform.Platform is AuthPlatform.Android && !refreshed.HasValue) { Invalidate(FriendsInvalidation.Expired); return Fail<FriendPage>(FriendsCode.Unavailable, operation, "The platform did not confirm a fresh friends response."); }
+                    if (platform.Platform is AuthPlatform.Android && !refreshed.HasValue) { if (!Owns(Invalidate(FriendsInvalidation.Expired))) return Stale<FriendPage>(operation); return Fail<FriendPage>(FriendsCode.Unavailable, operation, "The platform did not confirm a fresh friends response."); }
                 }
                 var players = new List<FriendPlayer>();
                 while (players.Count < count && overflow.Count > 0) {
@@ -114,7 +129,7 @@ namespace RiseOn.Friends {
                 }
                 cursor = overflow.Count > 0 || more ? new FriendCursor(query) : null;
                 Publish(State.Access);
-                return new(new FriendPage(players.ToArray(), cursor));
+                return Owns(stamp) ? new(new FriendPage(players.ToArray(), cursor)) : Stale<FriendPage>(operation);
             } catch (Exception error) { return NativeFailure<FriendPage>(new(FriendsCode.Configuration, operation, platform.Platform, error.Message, error.GetType().FullName)); }
             finally { busy = false; }
         }
@@ -124,11 +139,11 @@ namespace RiseOn.Friends {
             busy = true;
             try {
                 var error = await Guard(operation); if (error != null) return NativeFailure<FriendsState>(error);
-                Invalidate(FriendsInvalidation.Reloaded); var stamp = epoch;
-                var result = await platform.RequestAccess();
+                var stamp = Invalidate(FriendsInvalidation.Reloaded); if (!Owns(stamp)) return Stale<FriendsState>(operation);
+                var result = await Native(platform.RequestAccess, operation);
                 if (disposed || epoch != stamp) return new(new FriendsError(FriendsCode.StaleSession, operation, platform.Platform));
                 if (!result.Succeeded) return NativeFailure<FriendsState>(result.Error);
-                Access(result.Value);
+                if (!Access(result.Value)) return Stale<FriendsState>(operation);
                 if (result.Value is not FriendsAccess.Granted) return NativeFailure<FriendsState>(new(AccessCode(result.Value), operation, platform.Platform));
                 return new(State);
             } catch (Exception error) { return NativeFailure<FriendsState>(new(FriendsCode.Configuration, operation, platform.Platform, error.Message, error.GetType().FullName)); }
@@ -142,7 +157,7 @@ namespace RiseOn.Friends {
                 var error = await Guard(operation); if (error != null) return NativeFailure<FriendPresentation>(error);
                 if (target != null && target.Platform != platform.Platform) return Fail<FriendPresentation>(FriendsCode.InvalidPlayer, operation);
                 if (target != null && target.Generation != State.Generation) return new(new FriendsError(FriendsCode.StaleSession, operation, platform.Platform));
-                var stamp = epoch; var result = await platform.Show(target);
+                var stamp = epoch; var result = await Native(() => platform.Show(target), operation);
                 if (disposed || epoch != stamp) return new(new FriendsError(FriendsCode.StaleSession, operation, platform.Platform));
                 if (!result.Succeeded) return NativeFailure<FriendPresentation>(result.Error);
                 return result;
@@ -157,9 +172,9 @@ namespace RiseOn.Friends {
             if (busy || !signedIn || disposed) return;
             busy = true;
             try {
-                Expire(); var error = await Guard("Resume"); if (error != null) { NativeFailure<bool>(error); return; }
-                if (platform.Platform is AuthPlatform.Android) Invalidate(FriendsInvalidation.Reloaded);
-                var stamp = epoch; var result = await platform.CheckAccess(true);
+                if (!Expire()) return; var error = await Guard("Resume"); if (error != null) { NativeFailure<bool>(error); return; }
+                if (platform.Platform is AuthPlatform.Android && !Owns(Invalidate(FriendsInvalidation.Reloaded))) return;
+                var stamp = epoch; var result = await Native(() => platform.CheckAccess(true), "Resume");
                 if (disposed || stamp != epoch) return;
                 if (!result.Succeeded) { NativeFailure<bool>(result.Error); return; }
                 Access(result.Value);

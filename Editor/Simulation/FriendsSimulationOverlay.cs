@@ -6,7 +6,7 @@ using LitMotion;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace RiseOn.Friends.Editor {
+namespace RiseOn.Friend.Editor {
     internal sealed class FriendsSimulationOverlay : IDisposable {
         private static readonly List<FriendsSimulationOverlay> instances = new();
         private static FriendsSimulationOverlay active;
@@ -24,20 +24,20 @@ namespace RiseOn.Friends.Editor {
             active = new FriendsSimulationOverlay(); instances.Add(active); Build(active);
 
             static void Build(FriendsSimulationOverlay context) {
-                context.dock = SocialSimulationDock.Open("Friends", FriendsSimulationSettings.instance.sortingOrder);
+                context.dock = SocialSimulationDock.Open("Friend", FriendsSimulationSettings.instance.sortingOrder);
                 var root = context.dock.Root;
                 root.style.opacity = 0;
                 root.Add(new Label("FRIENDS SIMULATION · Editor only"));
                 context.state = new Label(); context.state.style.whiteSpace = WhiteSpace.Normal; root.Add(context.state);
-                Add(root, "Load friends", async () => { var result = await FriendsSdk.LoadFriendsAsync(FriendsSimulationSettings.instance.count); context.next = result.Succeeded ? result.Value.Next : null; });
-                Add(root, "Next page", async () => { if (context.next != null) { var result = await FriendsSdk.LoadFriendsAsync(FriendsSimulationSettings.instance.count, context.next); context.next = result.Succeeded ? result.Value.Next : null; } });
-                Add(root, "Refresh friends", async () => { var result = await FriendsSdk.LoadFriendsAsync(FriendsSimulationSettings.instance.count, forceReload: true); context.next = result.Succeeded ? result.Value.Next : null; });
-                Add(root, "Request friends access", async () => { await FriendsSdk.RequestFriendsAccessAsync(); });
-                Add(root, "Show add friend (search / Messages)", async () => { await FriendsSdk.ShowAddFriendAsync(); });
+                Add(root, "Load friends", async () => { var result = await FriendSdk.LoadFriendsAsync(FriendsSimulationSettings.instance.count); context.next = result.Succeeded ? result.Value.Next : null; });
+                Add(root, "Next page", async () => { if (context.next != null) { var result = await FriendSdk.LoadFriendsAsync(FriendsSimulationSettings.instance.count, context.next); context.next = result.Succeeded ? result.Value.Next : null; } });
+                Add(root, "Refresh friends", async () => { var result = await FriendSdk.LoadFriendsAsync(FriendsSimulationSettings.instance.count, forceReload: true); context.next = result.Succeeded ? result.Value.Next : null; });
+                Add(root, "Request friends access", async () => { await FriendSdk.RequestFriendsAccessAsync(); });
+                Add(root, "Show add friend (search / Messages)", async () => { await FriendSdk.ShowAddFriendAsync(); });
                 Add(root, "Complete pending callback", () => FriendsSimulation.Current?.Complete());
-                Add(root, "Recheck permission on resume", FriendsSdk.Resume);
+                Add(root, "Recheck permission on resume", FriendSdk.Resume);
                 Add(root, "Hide simulation controls", Close);
-                context.subscription = FriendsSdk.ObserveState(value => { if (context.invalidation != value.InvalidationVersion) { context.invalidation = value.InvalidationVersion; context.next = null; } context.state.text = $"{RiseOn.Auth.AuthSdk.State.Platform} · {value.Access}\nGeneration {value.Generation} · Version {value.Version} · Invalidated {value.InvalidationVersion}\n{value.Error}"; });
+                context.subscription = FriendSdk.ObserveState(value => { if (context.invalidation != value.InvalidationVersion) { context.invalidation = value.InvalidationVersion; context.next = null; } context.state.text = $"{RiseOn.Auth.AuthSdk.State.Platform} · {value.Access}\nGeneration {value.Generation} · Version {value.Version} · Invalidated {value.InvalidationVersion}\n{value.Error}"; });
                 context.fade = LMotion.Create(0f, 1f, .2f).Bind(value => { if (!context.disposed) { context.opacity = value; context.dock.Root.style.opacity = value; } });
                 EditorApplication.update += context.Update;
                 static void Add(VisualElement root, string text, Action action) { root.Add(new Button(() => { try { action(); } catch (Exception error) { UnityEngine.Debug.LogException(error); } }) { text = text }); }

@@ -5,7 +5,7 @@ using RiseOn.Auth;
 using RiseOn.Debug;
 using UnityEngine.UIElements;
 
-namespace RiseOn.Friends {
+namespace RiseOn.Friend {
     internal static partial class FriendsCommands {
         [DebugElement("Manage platform friends")]
         private static VisualElement Friends() {
@@ -14,16 +14,16 @@ namespace RiseOn.Friends {
             var useTarget = new Toggle("Use first loaded player"); root.Add(useTarget);
             var output = new Label(); output.style.whiteSpace = WhiteSpace.Normal; root.Add(output);
             FriendCursor next = null; AuthPlayer target = null; IDisposable observer = null; long invalidation = -1;
-            root.RegisterCallback<AttachToPanelEvent>(_ => observer = FriendsSdk.ObserveState(value => {
+            root.RegisterCallback<AttachToPanelEvent>(_ => observer = FriendSdk.ObserveState(value => {
                 state.text = $"{value.Access} · generation={value.Generation} · version={value.Version}\nInvalidated={value.InvalidationVersion} · error={value.Error}";
                 if (invalidation != value.InvalidationVersion) { invalidation = value.InvalidationVersion; next = null; target = null; }
             }));
             root.RegisterCallback<DetachFromPanelEvent>(_ => { observer?.Dispose(); observer = null; next = null; target = null; });
-            Add(root, "Load", async () => Page(await FriendsSdk.LoadFriendsAsync(count.value), output, ref next, ref target));
-            Add(root, "Next", async () => { if (next == null) { output.text = "No next page"; return; } Page(await FriendsSdk.LoadFriendsAsync(count.value, next), output, ref next, ref target); });
-            Add(root, "Refresh", async () => Page(await FriendsSdk.LoadFriendsAsync(count.value, forceReload: true), output, ref next, ref target));
-            Add(root, "Request access", async () => { var result = await FriendsSdk.RequestFriendsAccessAsync(); output.text = result.Succeeded ? result.Value.Access.ToString() : result.Error.ToString(); });
-            Add(root, "Show add friend", async () => { var result = await FriendsSdk.ShowAddFriendAsync(useTarget.value ? target : null); output.text = result.Succeeded ? result.Value.ToString() : result.Error.ToString(); });
+            Add(root, "Load", async () => Page(await FriendSdk.LoadFriendsAsync(count.value), output, ref next, ref target));
+            Add(root, "Next", async () => { if (next == null) { output.text = "No next page"; return; } Page(await FriendSdk.LoadFriendsAsync(count.value, next), output, ref next, ref target); });
+            Add(root, "Refresh", async () => Page(await FriendSdk.LoadFriendsAsync(count.value, forceReload: true), output, ref next, ref target));
+            Add(root, "Request access", async () => { var result = await FriendSdk.RequestFriendsAccessAsync(); output.text = result.Succeeded ? result.Value.Access.ToString() : result.Error.ToString(); });
+            Add(root, "Show add friend", async () => { var result = await FriendSdk.ShowAddFriendAsync(useTarget.value ? target : null); output.text = result.Succeeded ? result.Value.ToString() : result.Error.ToString(); });
             return root;
 
             static void Page(FriendsResult<FriendPage> result, Label output, ref FriendCursor next, ref AuthPlayer target) {

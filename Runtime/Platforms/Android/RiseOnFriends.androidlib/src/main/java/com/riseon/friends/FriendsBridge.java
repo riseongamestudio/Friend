@@ -1,4 +1,4 @@
-package com.riseon.friends;
+package com.riseon.friend;
 
 import android.app.Activity;
 import android.app.Fragment;
@@ -111,7 +111,7 @@ public final class FriendsBridge {
         } catch (org.json.JSONException impossible) { throw new IllegalStateException(impossible); }
     }
     public static final class ResultFragment extends Fragment {
-        private static final String Tag = "RiseOn.Friends.Result";
+        private static final String Tag = "RiseOn.Friend.Result";
         private Callback callback;
         private Runnable retry;
         private boolean consent;

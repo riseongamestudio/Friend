@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $version = & $Dotnet --version
 if ($LASTEXITCODE -ne 0 -or $version -ne '9.0.321') { throw "Analyzer builds require .NET SDK 9.0.321; selected '$version'." }
-& $Dotnet build (Join-Path $root 'Generator~/RiseOn.Friends.Generator.csproj') --configuration Release --no-incremental --nologo /p:RestoreLockedMode=true
+& $Dotnet build (Join-Path $root 'Generator~/RiseOn.Friend.Generator.csproj') --configuration Release --no-incremental --nologo /p:RestoreLockedMode=true
 if ($LASTEXITCODE -ne 0) { throw 'Analyzer build failed.' }
 $built = Join-Path $root 'Generator~/bin/Release/netstandard2.0/RiseOnFriendsGenerator.dll'
 $output = Join-Path $root 'Analyzer/RiseOnFriendsGenerator.dll'
