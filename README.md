@@ -17,11 +17,11 @@ Lập trình viên game dùng `com.riseon.friends` để đọc danh sách bạn
 | Phụ thuộc | Version | Dev lấy từ | Dev dùng cho |
 |---|---|---|---|
 | Unity | 6000.3 | Unity Hub | Editor, Android, iOS; desktop trả Unsupported |
-| Odin Inspector | License của project | Asset Store, bật `ODIN_INSPECTOR` | Gate mọi assembly và controls Editor |
+| Odin Inspector | License của project | Asset Store, bật `ODIN_INSPECTOR_4` | Gate mọi assembly và controls Editor |
 | `com.riseon.auth` | 3.0.1 | Registry RiseOn | Session và AuthPlayer |
-| `com.riseon.bootstrapper` | 4.0.0 | Registry RiseOn | BootStep và thứ tự khởi động |
+| `com.riseon.bootstrap` | 4.0.0 | Registry RiseOn | BootStep và thứ tự khởi động |
 | `com.riseon.debug` | 3.0.1 | Registry RiseOn | Menu kiểm cho dev |
-| `com.riseon.utils` | 6.0.0 | Registry RiseOn | Controls Editor và CodeRename |
+| `com.riseon.core` | 6.0.0 | Registry RiseOn | Controls Editor và CodeRename |
 | `com.google.play.games` | 2.3.0 | Registry RiseOn | Play Games v2 trên Android |
 | `com.unity.modules.androidjni` | 1.0.0 | Module Unity | Module runtime của pack |
 | `com.unity.modules.uielements` | 1.0.0 | Module Unity | Module runtime của pack |
