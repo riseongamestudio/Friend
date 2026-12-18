@@ -2,18 +2,16 @@
 
 Lập trình viên game dùng `com.riseon.friends` để đọc danh sách bạn Play Games v2/Game Center, xin quyền và mở UI kết bạn của nền tảng. Game tự vẽ danh sách từ `FriendPlayer`; pack không sở hữu quan hệ bạn bè hoặc backend.
 
-## Mục lục
+## Contents
+- [Yêu cầu](#requirements)
+- [Cài đặt](#installation)
+- [Tổng quan](#overview)
+- [Hướng dẫn nhanh](#quick-start)
+- [Thành phần](#components)
+- [Lịch sử thay đổi](#change-log)
+- [Giấy phép](#license)
 
-- [Yêu cầu](#yêu-cầu)
-- [Cài đặt](#cài-đặt)
-- [Tổng quan](#tổng-quan)
-- [Hướng dẫn nhanh](#hướng-dẫn-nhanh)
-- [Thành phần](#thành-phần)
-- [Lịch sử thay đổi](#lịch-sử-thay-đổi)
-- [Giấy phép](#giấy-phép)
-
-## Yêu cầu
-
+## Requirements
 | Phụ thuộc | Version | Dev lấy từ | Dev dùng cho |
 |---|---|---|---|
 | Unity | 6000.3 | Unity Hub | Editor, Android, iOS; desktop trả Unsupported |
@@ -32,8 +30,7 @@ Lập trình viên game dùng `com.riseon.friends` để đọc danh sách bạn
 | `com.apple.unityplugin.gamekit` | 4.1.0 | Dev iOS cài thêm trên Mac | Xác thực và Game Center |
 | `com.apple.unityplugin.core` | 3.3.0 | Dev iOS cài thêm trên Mac | Native interop Apple |
 
-## Cài đặt
-
+## Installation
 Người tích hợp thêm các registry vào `Packages/manifest.json`; scope cụ thể của RiseOn thắng scope `com.google` của OpenUPM:
 
 <!-- riseon:self-install -->
@@ -43,18 +40,17 @@ Người tích hợp thêm các registry vào `Packages/manifest.json`; scope c�
     { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon", "com.google.play.games"] },
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
-  "dependencies": { "com.riseon.friends": "3.0.4" }
+  "dependencies": { "com.riseon.friends": "3.0.5" }
 }
 ```
 <!-- /riseon:self-install -->
 
 Người phát triển dùng `file:D:/Unity/Projects/Friends` cho checkout local. Người cài qua Git dùng `https://github.com/riseongamestudio/Friend.git`. Người tích hợp dùng version Friends đã phát hành trong ví dụ trên.
 
-## Tổng quan
-
+## Overview
 Dev cài Friends 2.0.0 và các dependency bằng version registry trong package.json. Dev nâng từ 1.0.0 đọc cách đổi public result và đường dẫn asset trong CHANGELOG.
 
-Game đọc `FriendsResult<T>.Succeeded`, `Value`, `Error`; game đọc lỗi native bằng `Code`, `Operation`, `Platform`, `Message`, `VendorDomain`, `VendorCode`.
+The game reads result status and native error metadata from the Friends result.
 
 Dev mở các mô phỏng đồng thời trong Play Mode rồi chọn tab Auth, Friends hoặc Leaderboard trong một dock UI Toolkit. Tab đang chọn là vùng điều khiển duy nhất; dev bấm **Bring controls forward** để nâng dock lên order 32767. Dev chọn Overlay order trong settings pack để đặt order khi chọn lại tab; dock cuộn dọc khi cửa sổ hẹp. Dev bấm Hide simulation controls trong Auth/Friends hoặc Close simulated native UI trong Leaderboard để đóng vùng của pack đó.
 
@@ -69,8 +65,7 @@ Game gọi `RequestFriendsAccessAsync()` từ thao tác người chơi. Load và
 
 Game gọi `ShowAddFriendAsync(target)` để mở compare profile Android; target null mở search. iOS bỏ qua target và mở Messages để người chơi chọn người nhận. Game không dùng Presented/Closed làm bằng chứng đã gửi/chấp nhận lời mời hoặc đã kết bạn. Game chủ động refresh khi cần cập nhật danh sách. Game Center chỉ trả bạn cùng cấp quyền cho game có cùng bundle ID. Game không có API đếm lời mời đang chờ hoặc tìm tên rồi nhận dữ liệu; người chơi dùng UI nền tảng, với layout/màu do hệ điều hành quản lý.
 
-## Hướng dẫn nhanh
-
+## Quick start
 Lập trình viên gắn subscription vào vòng đời view và bỏ mọi bản sao khi `InvalidationVersion` đổi:
 
 ```csharp
@@ -100,7 +95,7 @@ if (page.Succeeded) {
 subscription.Dispose();
 ```
 
-Game đọc phần tử `FriendPage.Players` bằng `FriendPlayer`. Game vẫn gọi `player.LoadPhotoAsync(token)` để nhận `RiseOn.Auth.AuthResult<AuthPhoto>`. Friends kiểm lease sau khi toàn bộ lời gọi Auth hoàn tất: reload, thay đổi quyền, request consent, resume Android, đổi/mất session, shutdown hoặc hết hạn đều chặn Success cũ, kể cả ảnh null. Lỗi native giữ nguyên instance/domain/code; hủy một waiter không hủy native hay waiter khác.
+The game reads `FriendPage.Players` as `FriendPlayer` and loads photos through the Auth result. Friends validates the lease after Auth completes and preserves native error metadata.
 
 Game truyền `player.Identity` vào `FriendsSdk.ShowAddFriendAsync` hoặc API dịch vụ nhận `AuthPlayer`; ID/platform/generation/tên được giữ nguyên. `Identity` chỉ làm target và từ chối tải ảnh bằng lỗi `InvalidPlayer` có hướng dẫn. Game tải ảnh bạn qua `FriendPlayer.LoadPhotoAsync`, không gọi `Identity.LoadPhotoAsync`. Người tích hợp vẫn bỏ kết quả đã nhận nếu view/query bị invalidated trước lúc dùng; pack không thu hồi các bản sao game đã giữ.
 
@@ -114,8 +109,7 @@ Lập trình viên xử lý warning **ROFR001** bằng API FriendsSdk tương �
 
 Dev mở trang với reason trống thấy gợi ý trung tính; sau khi sửa field hoặc thử **Apply access reason** với reason rỗng/khoảng trắng, dev thấy lỗi đỏ cạnh field và nút **Apply access reason** bị vô hiệu; lỗi ghi asset hiện cạnh field và draft còn khi quay lại trang. Dev **Apply access reason** thành công lấy lại reason hiện tại từ asset khi mở lại trang. Dev rời trang với draft không hợp lệ chọn **Keep draft** hoặc **Discard unapplied reason**; với draft hợp lệ chọn **Apply access reason** hoặc **Discard unapplied reason**; dev thay reason trong export qua **Replace access reason in export** riêng.
 
-## Thành phần
-
+## Components
 | Người bảo trì đọc | Trách nhiệm |
 |---|---|
 | [Runtime/State](Runtime/State/README.md) | Main thread, sticky state, invalidation và lỗi |
@@ -128,16 +122,14 @@ Người nghiệm thu phân biệt tests Editor/compile với runtime native. Nh
 
 Người bảo trì đối chiếu [PlayersClient](https://developers.google.com/android/reference/com/google/android/gms/games/PlayersClient), [PGS Friends](https://developer.android.com/games/pgs/android/friends), [Google terms](https://developer.android.com/games/pgs/terms#privacy_and_data_protection), [GameKit friends](https://developer.apple.com/documentation/gamekit/connecting-players-with-their-friends-in-your-game) và [Messages friend request](https://developer.apple.com/documentation/gamekit/gklocalplayer/presentfriendrequestcreator(from:)-7j1kn).
 
-## Lịch sử thay đổi
-
+## Change log
 Người nâng cấp đọc [CHANGELOG](CHANGELOG.md).
 
 ## Profile khởi động
 
 Dev cấu hình bật/tắt, chặn/nền, predecessor, weight, text, action lỗi và ngưỡng chậm trong **Project Settings > RiseOn > Bootstrapper**, theo từng profile. Pack chỉ khai `CreateDefaults()` và dependency bắt buộc; settings nghiệp vụ vẫn thuộc pack này.
 
-Auto mặc định kích hoạt boot một lần từ scene đầu tiên (scene chưa gán dùng Default). Dev muốn kích hoạt chủ động tắt Auto và gọi `BootSdk.Start(BootProfiles.Gameplay)` sau khi sinh key profile tr?n trang Bootstrapper; hàm trả ngay cùng `BootRun` khi gọi lại cùng profile. Dev `await BootSdk.Completed` để chờ bước chặn hoặc gọi `WhenReady()` trên BootStep tương ứng của pack để đọc kết quả bước. Chờ trước kích hoạt hoặc bước bị tắt báo lỗi rõ; profile khác sau kích hoạt bị từ chối. Dev đọc Snapshot/Report để xem cả bước nền.
+Auto mặc định kích hoạt boot một lần từ scene đầu tiên (scene chưa gán dùng Default). Dev muốn kích hoạt chủ động tắt Auto và gọi `BootSdk.Start(BootProfiles.Gameplay)` sau khi sinh key profile trên trang Bootstrapper; hàm trả ngay cùng `BootRun` khi gọi lại cùng profile. Dev `await BootSdk.Completed` để chờ bước chặn hoặc gọi `WhenReady()` trên BootStep tương ứng của pack để đọc kết quả bước. Chờ trước kích hoạt hoặc bước bị tắt báo lỗi rõ; profile khác sau kích hoạt bị từ chối. Dev đọc Snapshot/Report để xem cả bước nền.
 
-## Giấy phép
-
+## License
 Người phân phối đọc [MIT](LICENSE.md); SDK vendor giữ giấy phép riêng của vendor.

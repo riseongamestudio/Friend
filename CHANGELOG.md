@@ -4,6 +4,12 @@ Người tích hợp và người bảo trì đọc thay đổi theo [Keep a Cha
 
 ## [Unreleased]
 
+## [3.0.5] - 2026-12-18
+
+- Release with the exclusive `ODIN_INSPECTOR_4_1` gate and current UPM validation.
+
+
+
 ## [3.0.4] - 2026-12-18
 
 - Publish with the corrected Odin 4.1 release tooling and the exclusive `ODIN_INSPECTOR_4_1` gate.
@@ -58,7 +64,7 @@ Người nâng từ 1.0.0 đổi tên public result theo hướng dẫn bên dư
 - Dev sửa reason rỗng/khoảng trắng thấy lỗi đỏ cạnh field; **Apply access reason** bị vô hiệu. Dev giữ draft không hợp lệ khi rời trang bằng Keep draft; lỗi ghi asset vẫn hiện và draft được giữ khi quay lại.
 
 - Dev xuất iOS với DTD plist hợp lệ cho Xcode; Friends giữ nguyên các key ngoài lý do truy cập bạn bè.
-- Game đổi `Result<T>` thành `FriendsResult<T>`.
+- The game uses `FriendsResult<T>` instead of the old result wrapper.
 - Game dùng `Succeeded`, `Value`, `Error` cho kết quả và `VendorDomain`/`VendorCode` cho metadata lỗi native; game có thể using cả ba namespace social mà không cần alias.
 - Dev chọn tab trong dock mô phỏng chung, cuộn vùng điều khiển khi hẹp và bấm Bring controls forward để nâng dock; dev vẫn cấu hình Overlay order của pack.
 - Dev chạy startup qua BootStep; API trước startup trả lỗi rõ. Game trên desktop/WebGL nhận Unsupported, Boot báo NotApplicable và không gọi SDK native.
@@ -79,7 +85,7 @@ Người nâng từ 1.0.0 đổi tên public result theo hướng dẫn bên dư
 
 ### Changed
 
-- Game nhận `IReadOnlyList<FriendPlayer>` trong `FriendPage.Players`; `FriendPlayer.Identity` cung cấp `AuthPlayer` cho target dịch vụ. Bản phát hành đầu tiên công khai API FriendPlayer.
+- The game receives the public `FriendPlayer` API through `FriendPage.Players` and uses `FriendPlayer.Identity` as the service target.
 
 ### Fixed
 
