@@ -40,7 +40,7 @@ Người tích hợp thêm các registry vào `Packages/manifest.json`; scope c�
     { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon", "com.google.play.games"] },
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
-  "dependencies": { "com.riseon.friends": "3.0.5" }
+  "dependencies": { "com.riseon.friends": "3.0.6" }
 }
 ```
 <!-- /riseon:self-install -->

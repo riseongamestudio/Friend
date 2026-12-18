@@ -1,10 +1,10 @@
 {
   "name": "com.riseon.friends",
-  "version": "3.0.5",
+  "version": "3.0.6",
   "displayName": "RiseOn Friends",
   "description": "Platform friends, explicit consent, and native friend request UI",
   "unity": "6000.3",
-  "documentationUrl": "https://github.com/riseongamestudio/Friend/blob/v3.0.5/README.md",
+  "documentationUrl": "https://github.com/riseongamestudio/Friend/blob/v3.0.6/README.md",
   "author": {
     "name": "RiseOn"
   },
@@ -107,7 +107,6 @@
     "Người phân phối đọc [MIT](LICENSE.md); SDK vendor giữ giấy phép riêng của vendor.",
     "Người tích hợp thêm các registry vào `Packages/manifest.json`; scope cụ thể của RiseOn thắng scope `com.google` của OpenUPM:",
     "Người tích hợp và người bảo trì đọc thay đổi theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/).",
-    "Tác giả và reviewer đọc [luật RiseOn](https://github.com/riseongamestudio/upm/blob/f2dcb42dfeb35108ad7bb104513df4f76eb5b317/CONTRIBUTING.md), kiểm sandbox và ghi thay đổi trong CHANGELOG trước khi phát hành.",
     "| F01 · vendor/build → adapter | SDK/linkage/OS | Boot báo cấu hình hoặc operation trả Configuration/Unsupported; không fallback giả |",
     "| F02 · Auth/native → operation | Account đổi/callback muộn | Game nhận invalidation; kết quả cũ StaleSession, không publish lại dữ liệu |",
     "| F03 · consent → cache/game | Deny/restrict/revoke | Pack xóa resource của mình, game xóa mọi bản sao; chỉ explicit Request mở prompt |",

@@ -4,7 +4,7 @@ Người tích hợp và người bảo trì đọc thay đổi theo [Keep a Cha
 
 ## [Unreleased]
 
-## [3.0.5] - 2026-12-18
+## [3.0.6] - 2026-12-18
 
 - Release with the exclusive `ODIN_INSPECTOR_4_1` gate and current UPM validation.
 
