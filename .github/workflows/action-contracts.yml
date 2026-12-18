@@ -13,7 +13,8 @@ jobs:
           dotnet-version: 9.0.321
       - uses: actions/checkout@v4
         with:
-          $102b92b3a7101aadf2917b0c4c89c96332caf5deb
+          repository: riseongamestudio/Auth
+          ref: 02b92b3a7101aadf2917b0c4c89c96332caf5deb
           path: .contract-auth
           persist-credentials: false
       - uses: actions/checkout@v4
