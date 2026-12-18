@@ -1,8 +1,10 @@
+## [3.0.7] - 2026-12-18
+
+- Align release metadata with the renamed Friend repository and Odin 4.1 tooling.
+
 # Lịch sử thay đổi
 
 Người tích hợp và người bảo trì đọc thay đổi theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/).
-
-## [Unreleased]
 
 ## [3.0.6] - 2026-12-18
 
