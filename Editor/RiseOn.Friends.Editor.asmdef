@@ -4,8 +4,8 @@
   "references": [
     "RiseOn.Friends",
     "RiseOn.Auth",
-    "RiseOn.Utils.Editor",
-    "RiseOn.Bootstrapper",
+    "RiseOn.Core.Editor",
+    "RiseOn.Bootstrap",
     "LitMotion",
     "RiseOn.Auth.Editor"
   ],
@@ -13,7 +13,7 @@
     "Editor"
   ],
   "defineConstraints": [
-    "ODIN_INSPECTOR"
+    "ODIN_INSPECTOR_4"
   ],
   "autoReferenced": true
 }
