@@ -4,6 +4,12 @@ Người tích hợp và người bảo trì đọc thay đổi theo [Keep a Cha
 
 ## [Unreleased]
 
+- Require the licensed Odin Inspector 4.1 symbol `ODIN_INSPECTOR_4_1` exclusively.
+
+## [3.0.2] - 2026-12-18
+
+- Normalize the Odin Inspector 4.1 symbol gate across source, tests and generated evidence.
+
 ## [3.0.1] - 2026-12-09
 
 - Dev dùng Auth 3.0.1 để dock giả lập chung phủ theme mọi control con; CI kiểm contract tên thao tác trên từng commit và tag.
