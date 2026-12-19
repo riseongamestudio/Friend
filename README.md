@@ -1,58 +1,28 @@
-# RiseOn Friend
-
-`com.riseon.friend` reads the player's platform friends, requests access, and opens the native friend request UI. The game renders the list from `FriendPlayer`; the package does not own relationships or a backend.
+﻿# RiseOn Friend
 
 ## Contents
-
-- [Requirements](#requirements)
-- [Installation](#installation)
-- [Overview](#overview)
-- [Quick start](#quick-start)
-- [Components](#components)
-- [Change log](#change-log)
-- [License](#license)
+This package provides the Friend runtime, editor settings, native adapters, and tests.
 
 ## Requirements
-
-Use Unity 6000.7.0f1 or a later 6000.7 patch. Install Odin Inspector 4.1 separately and enable `ODIN_INSPECTOR_4_1`. The package uses Auth 5.0.5, Bootstrap 6.0.11, Debug 5.0.8, Core 8.0.19, Google Play Games 2.3.0, and the Unity modules listed in `package.json`.
+Unity 6000.7.0f1 or newer in the RiseOn 6.7 line. Install Odin Inspector 4.1 and define `ODIN_INSPECTOR_4_1`.
 
 ## Installation
-
-Add the RiseOn registry and install the package in `Packages/manifest.json`:
-
-<!-- riseon:self-install -->
-```json
-{
-  "scopedRegistries": [
-    { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon", "com.google.play.games"] },
-    { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
-  ],
-  "dependencies": { "com.riseon.friend": "4.0.3" }
-}
-```
-<!-- /riseon:self-install -->
+Add `com.riseon.friend` from the RiseOn registry. The package uses RiseOn Auth, Bootstrap, Debug, and Core.
 
 ## Overview
-
-`FriendSdk.Boot` runs after `AuthSdk.Boot`. The package tracks access, invalidation, pagination, consent, and native errors for Android Play Games and iOS Game Center. It never treats a native UI close event as proof that a request was accepted.
+The package exposes a platform-neutral friends session and native adapters for Google Play Games and Apple Game Center. The game owns presentation and storage of friend rows.
 
 ## Quick start
-
-Add `FriendSdk.Boot` after `AuthSdk.Boot`, then call `FriendSdk.LoadFriendsAsync(count)` from a user-facing screen. Request access explicitly with `FriendSdk.RequestFriendsAccessAsync()` and open the platform request UI with `FriendSdk.ShowAddFriendAsync(target)`. Dispose observers when the view closes and discard data after invalidation.
+Boot Auth before Friend, await the Friend boot step, then call the session APIs from the main thread. Handle `Unsupported`, consent, cancellation, and account invalidation explicitly.
 
 ## Components
-
-- Runtime API and state: `Runtime/FriendSdk.cs`, `Runtime/State`, and `Runtime/Pages`.
-- Platform adapters: `Runtime/Platforms` for Play Games and Game Center.
-- Editor settings and simulation: `Editor/Settings` and `Editor/Simulation`.
-- Analyzer and tests: `Generator~`, `Tests`, and `Analyzer`.
+- `RiseOn.Friend` runtime API and friend state.
+- Android and iOS platform adapters.
+- Editor settings and validation for iOS usage descriptions.
+- Debug and simulation assemblies for development builds.
 
 ## Change log
-
-See [CHANGELOG.md](CHANGELOG.md) for migration and release history.
-
-Install from Git with `https://github.com/riseongamestudio/Friend.git?path=/` or use a local checkout: `"com.riseon.friend": "file:D:/path/to/Friend"`.
+See `CHANGELOG.md` for the current release history.
 
 ## License
-
-MIT. See [LICENSE.md](LICENSE.md). Vendor SDKs retain their own licenses.
+See `LICENSE.md`.

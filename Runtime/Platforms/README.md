@@ -1,7 +1,5 @@
-# Native adapters
+﻿# Platform adapters
 
-Người bảo trì Android dùng PGS 22.1.0 của Google Play Games 2.3.0. Bridge copy DTO/URL trước khi release PlayerBuffer trong finally, loại phần prefix đã giao của buffer cumulative và giữ overflow managed. Bridge chỉ đọc metadata next_page_token để biết còn trang; game không nhận token đó. Consent probe một entry theo plugin Google chỉ kiểm quyền và bỏ buffer; count của load luôn do game truyền. Resolution được lấy mới và dùng một lần; RESULT_OK kiểm lại API, cancel giữ Denied. Android resume kiểm quyền bằng count do game đã dùng và invalidate query vì PGS có continuation nội bộ duy nhất.
+The Android adapter uses Google Play Games 2.3.0. It copies native results before releasing buffers and reports the vendor result without retaining native memory.
 
-Người bảo trì iOS dùng GameKit framework hệ thống qua Objective-C++; Auth vẫn sở hữu xác thực bằng vendor Apple. Adapter đọc authorization status trước mỗi load, chỉ loadFriends khi authorized hoặc explicit Request. iOS trả toàn bộ mảng; Friend chia trang managed. Photo dùng loadFriendsWithIdentifiers rồi loadPhoto, giữ GKPlayer trong native callback tới hết await. Không giữ native array/buffer sau callback; managed PNG trả theo AuthPhoto. Friend giữ loader trong FriendPlayer và kiểm lease sau toàn bộ await Auth trước completion public; Identity chỉ dùng làm target dịch vụ. Adapter iOS báo Presented theo BOOL trả về của presentFriendRequestCreator; không dựng Closed khi thiếu callback native.
-
-Người bảo trì giữ domain/code gốc khi phân loại lỗi. Game không dùng UI outcome làm friendship acknowledgment và không tự động mở lại consent sau deny.
+The iOS adapter uses the system GameKit framework. It checks authorization before loading friends, preserves native callbacks for the duration of each request, and reports the original platform outcome.
