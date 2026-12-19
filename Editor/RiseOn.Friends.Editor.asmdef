@@ -4,7 +4,7 @@
   "references": [
     "RiseOn.Friends",
     "RiseOn.Auth",
-    "RiseOn.Utils.Editor",
+    "RiseOn.Core.Editor",
     "RiseOn.Bootstrapper",
     "LitMotion",
     "RiseOn.Auth.Editor"

@@ -4,7 +4,7 @@
   "references": [
     "RiseOn.Friends",
     "RiseOn.Friends.Editor",
-    "RiseOn.Utils.Editor",
+    "RiseOn.Core.Editor",
     "RiseOn.Auth"
   ],
   "includePlatforms": [
