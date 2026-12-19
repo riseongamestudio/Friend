@@ -4,6 +4,11 @@ Người tích hợp và người bảo trì đọc thay đổi theo [Keep a Cha
 
 ## [Unreleased]
 
+## [4.0.2] - 2026-12-19
+
+- Reissued the Odin 4.1 migration with the corrected release tooling pin.
+
+
 ## [4.0.1] - 2026-12-19
 
 - Corrected the Odin 4.1 release tooling pin and retained the Bootstrap 6/Core 8 dependency migration.
