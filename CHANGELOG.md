@@ -4,7 +4,7 @@ Người tích hợp và người bảo trì đọc thay đổi theo [Keep a Cha
 
 ## [Unreleased]
 
-## [4.0.4] - 2026-12-19
+## [4.0.3] - 2026-12-19
 
 - Reissued the singular Friend package with the Unity 6000.7.0f1 metadata and the reviewed UPM tooling pin.
 
