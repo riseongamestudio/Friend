@@ -11,7 +11,7 @@ Add `com.riseon.friend` from the RiseOn registry. For local development use `htt
 
 <!-- riseon:self-install -->
 ```json
-"com.riseon.friend": "4.0.5"
+"com.riseon.friend": "4.0.6"
 ```
 <!-- /riseon:self-install -->
 
