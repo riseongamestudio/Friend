@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: riseongamestudio/Auth
-          ref: a0398e8b97584dddd2c74348ffc282cca90c67f0
+          ref: 919358c
           path: .contract-auth
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -29,7 +29,7 @@ jobs:
           Move-Item -LiteralPath .contract-leaderboard -Destination "$env:RUNNER_TEMP/contract-leaderboard"
       - shell: pwsh
         working-directory: ${{ runner.temp }}/contract-auth
-        run: dotnet run --project Tests~/ActionContracts/ActionContractChecks.csproj -c Release -p:DefineConstants=ODIN_INSPECTOR_4_1
+        run: dotnet run --project Tests~/ActionContracts/ActionContractChecks.csproj -c Release
         env:
           AUTH_CONTRACT_FRIENDS: ${{ github.workspace }}
           AUTH_CONTRACT_LEADERBOARD: ${{ runner.temp }}/contract-leaderboard
