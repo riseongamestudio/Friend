@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: riseongamestudio/Leaderboard
-          ref: 80efc887701d310401fd61dd83ab2dedd1bd217d
+          ref: 32bf52e1bc71b51f185b5cc6e4d4cb0fc3aec267
           path: .contract-leaderboard
           persist-credentials: false
       - shell: pwsh
