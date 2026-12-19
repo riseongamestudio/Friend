@@ -4,7 +4,7 @@ Người tích hợp và người bảo trì đọc thay đổi theo [Keep a Cha
 
 ## [Unreleased]
 
-## [4.0.2] - 2026-12-19
+## [4.0.3] - 2026-12-19
 
 - Reissued the Odin 4.1 migration with the corrected release tooling pin.
 
