@@ -43,12 +43,12 @@ Người tích hợp thêm các registry vào `Packages/manifest.json`; scope c�
     { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon", "com.google.play.games"] },
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
-  "dependencies": { "com.riseon.friends": "4.0.0" }
+  "dependencies": { "com.riseon.friends": "4.0.1" }
 }
 ```
 <!-- /riseon:self-install -->
 
-Người phát triển dùng `file:D:/Unity/Projects/Friends` cho checkout local. Người cài qua Git dùng `https://github.com/riseongamestudio/Friends.git`. Người tích hợp dùng version Friends đã phát hành trong ví dụ trên.
+Người phát triển dùng `file:D:/Unity/Projects/Friends` cho checkout local. Người cài qua Git dùng `https://github.com/riseongamestudio/Friend.git`. Người tích hợp dùng version Friends đã phát hành trong ví dụ trên.
 
 ## Tổng quan
 
@@ -121,7 +121,7 @@ Dev mở trang với reason trống thấy gợi ý trung tính; sau khi sửa f
 | [Runtime/State](Runtime/State/README.md) | Main thread, sticky state, invalidation và lỗi |
 | [Runtime/Platforms](Runtime/Platforms/README.md) | Native buffers/consent/UI và ownership ảnh |
 | [Editor](Editor/README.md) | **Preview reason changes** / **Apply access reason**, build validation, simulation |
-| [Generator~](https://github.com/riseongamestudio/Friends/blob/v2.0.0/Generator~/README.md) | Source/build/check analyzer |
+| [Generator~](https://github.com/riseongamestudio/Friend/blob/v2.0.0/Generator~/README.md) | Source/build/check analyzer |
 | Tests/Editor, Tests/PlayMode | Người kiểm chạy Unity Test Runner với package testable |
 
 Người nghiệm thu phân biệt tests Editor/compile với runtime native. Nhánh SignedIn, consent/revoke, ảnh, phân trang thực, compare/search/Messages cần tài khoản test/console/provisioning đúng game và thiết bị iOS thật; simulator không thay thế kiểm đó.

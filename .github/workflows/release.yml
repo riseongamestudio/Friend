@@ -8,5 +8,5 @@ jobs:
   release:
     uses: riseongamestudio/upm/.github/workflows/pack-release.yml@f2dcb42dfeb35108ad7bb104513df4f76eb5b317
     with:
-      tooling-sha: f2dcb42dfeb35108ad7bb104513df4f76eb5b317
+      tooling-sha: 89225565f25af0bdeb8ebcc078628b5a857d6713
     secrets: inherit
