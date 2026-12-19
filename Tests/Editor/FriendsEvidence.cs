@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -15,7 +15,7 @@ namespace RiseOn.Friends.Tests {
                     foreach (var debug in new[] { false, true }) {
                         var path = Path.Combine(Output, target.ToString(), debug ? "Tester" : "Final"); Directory.CreateDirectory(path);
                         // Use the Tester symbols emitted by DebugBuild for compile-only evidence.
-                        var defines = debug ? new[] { "ODIN_INSPECTOR_4_1", "DEBUG_BUILD_TESTER", "DEBUG_TOOLS", "DEBUG_REQUEST_ADAPTER" } : new[] { "ODIN_INSPECTOR_4_1" };
+                        var defines = debug ? new[] { "ODIN_INSPECTOR_4_1_1", "DEBUG_BUILD_TESTER", "DEBUG_TOOLS", "DEBUG_REQUEST_ADAPTER" } : new[] { "ODIN_INSPECTOR_4_1_1" };
                         var result = PlayerBuildInterface.CompilePlayerScripts(new ScriptCompilationSettings { target = target, group = BuildPipeline.GetBuildTargetGroup(target), extraScriptingDefines = defines }, path);
                         var assemblies = result.assemblies?.ToArray() ?? Array.Empty<string>(); File.WriteAllLines(Path.Combine(path, "assemblies.txt"), assemblies);
                         if (!assemblies.Any(value => Path.GetFileName(value) is "RiseOn.Friends.dll")) throw new InvalidOperationException("Missing Friends player assembly for " + target);

@@ -4,7 +4,7 @@ Người tích hợp và người bảo trì đọc thay đổi theo [Keep a Cha
 
 ## [Unreleased]
 
-## [4.0.3] - 2026-12-19
+## [4.0.4] - 2026-12-19
 
 - Reissued the Odin 4.1 migration with the corrected release tooling pin.
 
@@ -17,7 +17,7 @@ Người tích hợp và người bảo trì đọc thay đổi theo [Keep a Cha
 ## [4.0.0] - 2026-12-19
 
 - Migrated to Auth 5, Bootstrap 6, Debug 5, and Core 8. Legacy Bootstrapper and Utils dependencies were removed.
-- Odin requirements and assembly constraints use only `ODIN_INSPECTOR_4_1`.
+- Odin requirements and assembly constraints use only `ODIN_INSPECTOR_4_1_1`.
 
 ## [3.0.1] - 2026-12-09
 
