@@ -5,7 +5,7 @@ using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
-using RiseOn.Friends.Generator;
+using RiseOn.Friend.Generator;
 
 internal static class Program {
     private static int checks;
@@ -16,7 +16,7 @@ internal static class Program {
                 var compilation = CSharpCompilation.Create(name, new[] { CSharpSyntaxTree.ParseText(code) }, new[] { system }, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
                 using var output = new MemoryStream(); var result = compilation.Emit(output); if (!result.Success) throw new Exception(string.Join(";", result.Diagnostics)); return MetadataReference.CreateFromImage(output.ToArray());
             }
-            var friends = Compile("RiseOn.Friends", "public class FriendsReference {}");
+            var friends = Compile("RiseOn.Friend", "public class FriendsReference {}");
             var google = Compile("Google.Play.Games", "namespace GooglePlayGames { public class PlayGamesPlatform { public static void LoadFriends() {} public static void AskForLoadFriendsResolution() {} public static void ShowPlayerSearchUI() {} public static void ReportScore() {} } public class PlayGamesLocalUser { public void LoadFriends() {} public object friends => null; } }");
             var apple = Compile("Apple.GameKit", "namespace Apple.GameKit { public class GKLocalPlayer { public static void LoadFriends() {} public static void PresentFriendRequestCreator() {} } }");
             var android = Compile("UnityEngine.AndroidJNIModule", "namespace UnityEngine { public class AndroidJavaObject { public T Call<T>(string name) => default(T); } namespace SocialPlatforms { public interface ILocalUser { void LoadFriends(); object friends { get; } } } }");
@@ -28,8 +28,8 @@ internal static class Program {
                 if (diagnostics.Length != expected) throw new Exception($"{name}: expected {expected}, got {diagnostics.Length}: {string.Join(";", diagnostics)}"); checks++;
             }
             const string load = "class Game { void Run() { GooglePlayGames.PlayGamesPlatform.LoadFriends(); } }";
-            Check("Game", load, 1); Check("Game", load, 0, false); Check("RiseOn.Friends", load, 0); Check("RiseOn.Friends.Editor", load, 0); Check("Apple.GameKit", load, 0); Check("RiseOn.OtherPack", load, 1);
-            Check("Game", "namespace RiseOn.Friends { class Game { void Run() { GooglePlayGames.PlayGamesPlatform.LoadFriends(); } } }", 1);
+            Check("Game", load, 1); Check("Game", load, 0, false); Check("RiseOn.Friend", load, 0); Check("RiseOn.Friend.Editor", load, 0); Check("Apple.GameKit", load, 0); Check("RiseOn.OtherPack", load, 1);
+            Check("Game", "namespace RiseOn.Friend { class Game { void Run() { GooglePlayGames.PlayGamesPlatform.LoadFriends(); } } }", 1);
             Check("Game", "class Game { void Run() { GooglePlayGames.PlayGamesPlatform.AskForLoadFriendsResolution(); GooglePlayGames.PlayGamesPlatform.ShowPlayerSearchUI(); GooglePlayGames.PlayGamesPlatform.ReportScore(); } }", 2);
             Check("Game", "class Game { void Run() { Apple.GameKit.GKLocalPlayer.LoadFriends(); Apple.GameKit.GKLocalPlayer.PresentFriendRequestCreator(); } }", 2);
             Check("Game", "class Game { void Run(UnityEngine.AndroidJavaObject native) { native.Call<int>(\"loadFriends\"); native.Call<int>(\"getPlayerSearchIntent\"); native.Call<int>(\"other\"); } }", 2);

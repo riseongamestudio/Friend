@@ -1,8 +1,8 @@
 {
-  "name": "RiseOn.Friends.Debug",
-  "rootNamespace": "RiseOn.Friends.Debug",
+  "name": "RiseOn.Friend.Debug",
+  "rootNamespace": "RiseOn.Friend.Debug",
   "references": [
-    "RiseOn.Friends",
+    "RiseOn.Friend",
     "RiseOn.Auth",
     "RiseOn.Debug.Tools"
   ],

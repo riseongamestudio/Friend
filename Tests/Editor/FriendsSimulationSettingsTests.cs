@@ -1,11 +1,11 @@
 ﻿using System.IO;
 using NUnit.Framework;
 using RiseOn.Auth;
-using RiseOn.Friends.Editor;
+using RiseOn.Friend.Editor;
 using UnityEditor;
 using UnityEngine;
 
-namespace RiseOn.Friends.Tests {
+namespace RiseOn.Friend.Tests {
     internal sealed class FriendsSimulationSettingsTests {
         [Test] public void InternalFieldsPersistAndUndoWithoutChangingFixtureNames() {
             const string path = "Library/RiseOn/FriendsSimulation";
@@ -14,7 +14,7 @@ namespace RiseOn.Friends.Tests {
             var previous = File.Exists(path) ? File.ReadAllBytes(path) : null;
             try {
                 settings.platform = AuthPlatform.Android; settings.scenario = FriendsScenario.Paged; settings.count = 2; settings.sortingOrder = 30000;
-                Undo.RecordObject(settings, "Edit Friends simulation");
+                Undo.RecordObject(settings, "Edit Friend simulation");
                 settings.platform = AuthPlatform.IOS; settings.scenario = FriendsScenario.Restricted; settings.count = 7; settings.sortingOrder = 31000;
                 Undo.FlushUndoRecordObjects(); settings.Store();
                 var fixture = File.ReadAllText(path);

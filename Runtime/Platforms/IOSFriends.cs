@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using AOT;
 using RiseOn.Auth;
 
-namespace RiseOn.Friends {
+namespace RiseOn.Friend {
     internal sealed class IOSFriends : IFriendsPlatform {
         private delegate void Completed(long id, string json);
         private static readonly Completed callback = Complete;
@@ -43,7 +43,7 @@ namespace RiseOn.Friends {
             static async Task<RiseOn.Auth.AuthResult<AuthPhoto>> Photo(IOSFriends context, string id) {
                 var generation = AuthSdk.State.Generation;
                 var reply = await context.Call("photo", id); var error = reply.Error("LoadPhoto", AuthPlatform.IOS);
-                if (error != null) FriendsSdk.PhotoError(generation, error);
+                if (error != null) FriendSdk.PhotoError(generation, error);
                 return error == null ? RiseOn.Auth.AuthResult<AuthPhoto>.Success(string.IsNullOrEmpty(reply.photo) ? null : new AuthPhoto(Convert.FromBase64String(reply.photo)))
                     : RiseOn.Auth.AuthResult<AuthPhoto>.Failure(new(AuthCode.PhotoFailed, "LoadPhoto", AuthPlatform.IOS, error.Message, error.VendorDomain, error.VendorCode));
             }

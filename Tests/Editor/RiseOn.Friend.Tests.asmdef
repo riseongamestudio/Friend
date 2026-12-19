@@ -1,9 +1,9 @@
 {
-  "name": "RiseOn.Friends.Tests",
-  "rootNamespace": "RiseOn.Friends.Tests",
+  "name": "RiseOn.Friend.Tests",
+  "rootNamespace": "RiseOn.Friend.Tests",
   "references": [
-    "RiseOn.Friends",
-    "RiseOn.Friends.Editor",
+    "RiseOn.Friend",
+    "RiseOn.Friend.Editor",
     "RiseOn.Core.Editor",
     "RiseOn.Auth"
   ],

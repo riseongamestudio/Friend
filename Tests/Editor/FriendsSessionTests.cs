@@ -5,13 +5,13 @@ using System.Threading.Tasks;
 using NUnit.Framework;
 using RiseOn.Auth;
 
-namespace RiseOn.Friends.Tests {
+namespace RiseOn.Friend.Tests {
     internal sealed class FriendsSessionTests {
         private Fake native;
         private FriendsSession session;
         private DateTime now;
         [SetUp] public void Setup() {
-            FriendsSdk.Capture(); now = new DateTime(2026, 12, 5, 12, 0, 0, DateTimeKind.Utc);
+            FriendSdk.Capture(); now = new DateTime(2026, 12, 5, 12, 0, 0, DateTimeKind.Utc);
             native = new Fake(); session = new FriendsSession(native, _ => Task.FromResult<FriendsError>(null), () => now);
             session.SetAuth(AuthStatus.SignedIn, AuthPlatform.Android, 42);
         }
@@ -100,12 +100,12 @@ namespace RiseOn.Friends.Tests {
             session.PhotoError(42, new(FriendsCode.Denied, "LoadPhoto", AuthPlatform.Android)); Assert.That(session.State.Access, Is.EqualTo(FriendsAccess.Denied)); Assert.That(session.State.InvalidationVersion, Is.GreaterThan(version));
         }
         [Test] public async Task PendingSimulationPreservesRequestedCountAndContinuation() {
-            var fixture = RiseOn.Friends.Editor.FriendsSimulationSettings.instance; var previous = fixture.scenario;
-            using var platform = new RiseOn.Friends.Editor.SimulationPlatform(AuthPlatform.Android);
+            var fixture = RiseOn.Friend.Editor.FriendsSimulationSettings.instance; var previous = fixture.scenario;
+            using var platform = new RiseOn.Friend.Editor.SimulationPlatform(AuthPlatform.Android);
             try {
-                fixture.scenario = RiseOn.Friends.Editor.FriendsScenario.Paged;
+                fixture.scenario = RiseOn.Friend.Editor.FriendsScenario.Paged;
                 var first = await platform.Load(2, true, true); Assert.That(first.Value.players.Length, Is.EqualTo(2));
-                fixture.scenario = RiseOn.Friends.Editor.FriendsScenario.Pending;
+                fixture.scenario = RiseOn.Friend.Editor.FriendsScenario.Pending;
                 var waiting = platform.Load(1, false, false); Assert.That(waiting.IsCompleted, Is.False); platform.Complete();
                 var next = await waiting; Assert.That(next.Value.players.Length, Is.EqualTo(1)); Assert.That(next.Value.players[0].id, Is.EqualTo("simulation-friend-2"));
             } finally { fixture.scenario = previous; }

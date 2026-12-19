@@ -1,8 +1,8 @@
 {
-  "name": "RiseOn.Friends.PlayTests",
-  "rootNamespace": "RiseOn.Friends.PlayTests",
+  "name": "RiseOn.Friend.PlayTests",
+  "rootNamespace": "RiseOn.Friend.PlayTests",
   "references": [
-    "RiseOn.Friends",
+    "RiseOn.Friend",
     "RiseOn.Auth",
     "RiseOn.Bootstrap"
   ],

@@ -6,8 +6,8 @@ using RiseOn.Auth;
 using RiseOn.Bootstrap;
 using UnityEngine;
 
-namespace RiseOn.Friends {
-    public static class FriendsSdk {
+namespace RiseOn.Friend {
+    public static class FriendSdk {
         private static FriendsSession session;
         private static FriendsHost host;
         private static IDisposable auth;
@@ -25,11 +25,11 @@ namespace RiseOn.Friends {
         internal static void Capture() { FriendsThread.Capture(); }
         internal static void Initialize() {
             if (session != null) return;
-            if (AuthSdk.State.Status is AuthStatus.NotStarted or AuthStatus.Connecting) throw new InvalidOperationException("Run AuthSdk.Boot before FriendsSdk.Boot.");
+            if (AuthSdk.State.Status is AuthStatus.NotStarted or AuthStatus.Connecting) throw new InvalidOperationException("Run AuthSdk.Boot before FriendSdk.Boot.");
             var adapter = Application.platform switch {
                 RuntimePlatform.Android => new AndroidFriends(),
                 RuntimePlatform.IPhonePlayer => CreateIOS(),
-                RuntimePlatform.WindowsEditor or RuntimePlatform.OSXEditor or RuntimePlatform.LinuxEditor => editorPlatform?.Invoke() ?? throw new InvalidOperationException("Select a Friends Editor simulation profile."),
+                RuntimePlatform.WindowsEditor or RuntimePlatform.OSXEditor or RuntimePlatform.LinuxEditor => editorPlatform?.Invoke() ?? throw new InvalidOperationException("Select a Friend Editor simulation profile."),
                 _ => Unsupported()
             };
             session = new FriendsSession(adapter, async generation => {
@@ -38,10 +38,10 @@ namespace RiseOn.Friends {
             }, Application.isEditor ? editorClock : null);
             auth = AuthSdk.ObserveState(session.SetAuth);
             foreach (var observer in observers.ToArray()) observer.Attach(session);
-            var owner = new GameObject("RiseOn Friends"); UnityEngine.Object.DontDestroyOnLoad(owner); host = owner.AddComponent<FriendsHost>();
+            var owner = new GameObject("RiseOn Friend"); UnityEngine.Object.DontDestroyOnLoad(owner); host = owner.AddComponent<FriendsHost>();
             if (Application.isEditor) editorStarted?.Invoke();
 
-            static IFriendsPlatform Unsupported() { UnityEngine.Debug.LogError("RiseOn Friends: this platform is unsupported; only Android and iOS have native friends."); return new UnsupportedPlatform(); }
+            static IFriendsPlatform Unsupported() { UnityEngine.Debug.LogError("RiseOn Friend: this platform is unsupported; only Android and iOS have native friends."); return new UnsupportedPlatform(); }
             static IFriendsPlatform CreateIOS() {
                 IFriendsPlatform value = null;
 #if UNITY_IOS
@@ -60,7 +60,7 @@ namespace RiseOn.Friends {
         public static Task<FriendsResult<FriendPresentation>> ShowAddFriendAsync(AuthPlayer target = null, CancellationToken token = default) { return Run(() => session.Show(target), token, "ShowAddFriend"); }
         private static Task<FriendsResult<T>> Run<T>(Func<Task<FriendsResult<T>>> action, CancellationToken token, string operation) {
             return FriendsThread.Run(() => token.IsCancellationRequested ? Task.FromResult(new FriendsResult<T>(new FriendsError(FriendsCode.Canceled, operation, AuthSdk.State.Platform))) : session == null
-                ? Task.FromResult(new FriendsResult<T>(new FriendsError(FriendsCode.NotStarted, operation, AuthSdk.State.Platform, "Run FriendsSdk.Boot first.")))
+                ? Task.FromResult(new FriendsResult<T>(new FriendsError(FriendsCode.NotStarted, operation, AuthSdk.State.Platform, "Run FriendSdk.Boot first.")))
                 : FriendsThread.Wait(action(), token, AuthSdk.State.Platform, operation));
         }
         internal static void PhotoError(long generation, FriendsError error) { session?.PhotoError(generation, error); }
@@ -85,8 +85,8 @@ namespace RiseOn.Friends {
         }
     }
     internal sealed class FriendsHost : MonoBehaviour {
-        private void OnApplicationPause(bool paused) { if (!paused) FriendsSdk.Resume(); }
-        private void OnApplicationFocus(bool focused) { if (focused) FriendsSdk.Resume(); }
-        private void OnDestroy() { FriendsSdk.Destroyed(this); }
+        private void OnApplicationPause(bool paused) { if (!paused) FriendSdk.Resume(); }
+        private void OnApplicationFocus(bool focused) { if (focused) FriendSdk.Resume(); }
+        private void OnDestroy() { FriendSdk.Destroyed(this); }
     }
 }
