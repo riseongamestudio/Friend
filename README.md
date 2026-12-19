@@ -7,7 +7,15 @@ This package provides the Friend runtime, editor settings, native adapters, and 
 Unity 6000.7.0f1 or newer in the RiseOn 6.7 line. Install Odin Inspector 4.1 and define `ODIN_INSPECTOR_4_1`.
 
 ## Installation
-Add `com.riseon.friend` from the RiseOn registry. The package uses RiseOn Auth, Bootstrap, Debug, and Core.
+Add `com.riseon.friend` from the RiseOn registry. For local development use `https://github.com/riseongamestudio/Friend.git` or `file:D:/Unity/Projects/Friend`. The package folder is the repository root.
+
+<!-- riseon:self-install -->
+```json
+"com.riseon.friend": "4.0.5"
+```
+<!-- /riseon:self-install -->
+
+The package uses RiseOn Auth, Bootstrap, Debug, and Core.
 
 ## Overview
 The package exposes a platform-neutral friends session and native adapters for Google Play Games and Apple Game Center. The game owns presentation and storage of friend rows.
