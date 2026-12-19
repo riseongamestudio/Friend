@@ -4,6 +4,11 @@ Người tích hợp và người bảo trì đọc thay đổi theo [Keep a Cha
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-19
+
+- Migrated to Auth 5, Bootstrap 6, Debug 5, and Core 8. Legacy Bootstrapper and Utils dependencies were removed.
+- Odin requirements and assembly constraints use only `ODIN_INSPECTOR_4_1`.
+
 ## [3.0.1] - 2026-12-09
 
 - Dev dùng Auth 3.0.1 để dock giả lập chung phủ theme mọi control con; CI kiểm contract tên thao tác trên từng commit và tag.
@@ -20,11 +25,11 @@ Người tích hợp và người bảo trì đọc thay đổi theo [Keep a Cha
 
 ### Thay đổi
 
-- Dev tích hợp cài `com.riseon.utils` tối thiểu 5.1.3 theo bản registry đã served.
+- Dev tích hợp cài `com.riseon.core` tối thiểu 5.1.3 theo bản registry đã served.
 
 - Dev tích hợp dùng các bản cùng đợt: `com.riseon.auth` 2.0.1.
 
-- Dev tích hợp cài `com.riseon.bootstrapper` 3.0.1 theo bảng dependency trong README.
+- Dev tích hợp cài `com.riseon.bootstrap` 3.0.1 theo bảng dependency trong README.
 
 ## [2.0.0] - 2026-12-06
 

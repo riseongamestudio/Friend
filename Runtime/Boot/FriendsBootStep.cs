@@ -2,7 +2,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using RiseOn.Auth;
-using RiseOn.Bootstrapper;
+using RiseOn.Bootstrap;
 
 namespace RiseOn.Friends {
     internal enum FriendsStage { Prepare }

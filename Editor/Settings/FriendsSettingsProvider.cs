@@ -1,7 +1,7 @@
-﻿using System;
+using System;
 using System.IO;
 using RiseOn.Auth;
-using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 using UnityEditor;
 using UnityEngine;
 
@@ -63,7 +63,7 @@ namespace RiseOn.Friends.Editor {
                     }
                 }
                 using (var section = Section.Foldout("Friends.Boot", "Boot", "Add FriendsSdk.Boot after AuthSdk.Boot.")) {
-                    if (section.Open) { EditorGUILayout.HelpBox("Friends boot prepares the adapter and observes Auth. It never loads friends or opens consent. LocalOnly keeps local play available.", MessageType.Info); if (GUILayout.Button("Open boot plan")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrapper"); }
+                    if (section.Open) { EditorGUILayout.HelpBox("Friends boot prepares the adapter and observes Auth. It never loads friends or opens consent. LocalOnly keeps local play available.", MessageType.Info); if (GUILayout.Button("Open boot plan")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrap"); }
                 }
                 using (var section = Section.Foldout("Friends.Simulation", "Editor simulation", "Fixtures use the current AuthSdk simulation session.")) {
                     if (section.Open) {
