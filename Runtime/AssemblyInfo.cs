@@ -1,5 +1,5 @@
 ﻿using System.Runtime.CompilerServices;
-[assembly: InternalsVisibleTo("RiseOn.Friends.Editor")]
-[assembly: InternalsVisibleTo("RiseOn.Friends.Tests")]
-[assembly: InternalsVisibleTo("RiseOn.Friends.PlayTests")]
-[assembly: InternalsVisibleTo("RiseOn.Friends.Debug")]
+[assembly: InternalsVisibleTo("RiseOn.Friend.Editor")]
+[assembly: InternalsVisibleTo("RiseOn.Friend.Tests")]
+[assembly: InternalsVisibleTo("RiseOn.Friend.PlayTests")]
+[assembly: InternalsVisibleTo("RiseOn.Friend.Debug")]

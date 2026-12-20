@@ -1,11 +1,11 @@
 ﻿using System;
 using System.IO;
 using System.Reflection;
-using RiseOn.Friends.Editor;
+using RiseOn.Friend.Editor;
 using UnityEditor;
 using UnityEngine;
 
-namespace RiseOn.Friends.Tests {
+namespace RiseOn.Friend.Tests {
     internal sealed class FriendsSettingsCapture : EditorWindow {
         private FriendsSettingsProvider provider;
         private static FriendsSettingsCapture window;
@@ -14,7 +14,7 @@ namespace RiseOn.Friends.Tests {
         private static readonly int[] widths = { 300, 360 };
         public static void Run() {
             try {
-                Directory.CreateDirectory(FriendsEvidence.Output); window = CreateInstance<FriendsSettingsCapture>(); window.provider = new FriendsSettingsProvider(); window.titleContent = new GUIContent("Friends settings evidence");
+                Directory.CreateDirectory(FriendsEvidence.Output); window = CreateInstance<FriendsSettingsCapture>(); window.provider = new FriendsSettingsProvider(); window.titleContent = new GUIContent("Friend settings evidence");
                 window.position = new Rect(-20000, -20000, widths[0], 1400); window.ShowUtility(); window.Repaint(); next = EditorApplication.timeSinceStartup + 3; index = 0; EditorApplication.update += Tick;
             } catch (Exception error) { UnityEngine.Debug.LogException(error); EditorApplication.Exit(1); }
         }

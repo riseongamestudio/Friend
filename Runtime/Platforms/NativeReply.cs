@@ -4,7 +4,7 @@ using RiseOn.Auth;
 using UnityEngine;
 using UnityEngine.Networking;
 
-namespace RiseOn.Friends {
+namespace RiseOn.Friend {
     [Serializable] internal sealed class NativeReply {
         public string code, domain, nativeCode, message, photo;
         public int access, presentation;

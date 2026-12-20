@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace RiseOn.Friends {
+namespace RiseOn.Friend {
     public sealed class FriendPage {
         public IReadOnlyList<FriendPlayer> Players { get; }
         public FriendCursor Next { get; }

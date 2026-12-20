@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using RiseOn.Auth;
 using UnityEngine;
 
-namespace RiseOn.Friends {
+namespace RiseOn.Friend {
     internal sealed class AndroidFriends : IFriendsPlatform {
         private readonly AndroidJavaObject bridge;
         private bool disposed;
@@ -11,7 +11,7 @@ namespace RiseOn.Friends {
         internal AndroidFriends() {
             using var unity = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
             using var activity = unity.GetStatic<AndroidJavaObject>("currentActivity");
-            bridge = new AndroidJavaObject("com.riseon.friends.FriendsBridge", activity);
+            bridge = new AndroidJavaObject("com.riseon.friend.FriendsBridge", activity);
         }
         private Task<NativeReply> Call(string method, params object[] args) {
             var completed = new TaskCompletionSource<NativeReply>();
@@ -44,7 +44,7 @@ namespace RiseOn.Friends {
         public void Dispose() { if (disposed) return; disposed = true; bridge.Call("dispose"); bridge.Dispose(); }
         private sealed class Callback : AndroidJavaProxy {
             private readonly TaskCompletionSource<NativeReply> completed;
-            internal Callback(TaskCompletionSource<NativeReply> completed) : base("com.riseon.friends.FriendsBridge$Callback") { this.completed = completed; }
+            internal Callback(TaskCompletionSource<NativeReply> completed) : base("com.riseon.friend.FriendsBridge$Callback") { this.completed = completed; }
             [UnityEngine.Scripting.Preserve] public void complete(string json) {
                 FriendsThread.Post(() => { try { completed.TrySetResult(NativeReply.Parse(json)); } catch (Exception error) { completed.TrySetException(error); } });
             }

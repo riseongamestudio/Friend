@@ -2,7 +2,7 @@
 using System.Threading.Tasks;
 using RiseOn.Auth;
 
-namespace RiseOn.Friends {
+namespace RiseOn.Friend {
     internal interface IFriendsPlatform : IDisposable {
         AuthPlatform Platform { get; }
         Task<FriendsResult<FriendsAccess>> CheckAccess(bool resume = false);

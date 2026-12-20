@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using RiseOn.Auth;
 
-namespace RiseOn.Friends {
+namespace RiseOn.Friend {
     internal sealed class FriendsSession : IDisposable {
         private readonly IFriendsPlatform platform;
         private readonly Func<long, Task<FriendsError>> validate;
@@ -70,7 +70,7 @@ namespace RiseOn.Friends {
             var valid = await validate(generation);
             if (disposed || !signedIn || State.Generation != generation) return new(FriendsCode.StaleSession, operation, platform.Platform);
             if (valid != null) return new(valid.Code, operation, platform.Platform, valid.Message, valid.VendorDomain, valid.VendorCode);
-            if (platform.Platform != authPlatform) return new(FriendsCode.Configuration, operation, platform.Platform, "Friends and Auth must use the same platform.");
+            if (platform.Platform != authPlatform) return new(FriendsCode.Configuration, operation, platform.Platform, "Friend and Auth must use the same platform.");
             return null;
         }
         internal async Task<FriendsResult<FriendPage>> Load(int count, FriendCursor next, bool force) {
