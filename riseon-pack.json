@@ -3,9 +3,9 @@
   "repository": "riseongamestudio/Friend",
   "packages": [
     {
-      "name": "com.riseon.friends",
+      "name": "com.riseon.friend",
       "path": ".",
-      "namespace": "RiseOn.Friends"
+      "namespace": "RiseOn.Friend"
     }
   ]
 }

@@ -1,11 +1,11 @@
-using System;
+﻿using System;
 using System.IO;
 using RiseOn.Auth;
 using RiseOn.Core.Editor;
 using UnityEditor;
 using UnityEngine;
 
-namespace RiseOn.Friends.Editor {
+namespace RiseOn.Friend.Editor {
     internal sealed class FriendsSettingsProvider : SettingsProvider {
         private Vector2 scroll;
         private string draft, preview, message;
@@ -13,19 +13,19 @@ namespace RiseOn.Friends.Editor {
         internal string Draft { get => draft; set { draft = value; edited = true; preview = message = null; } }
         internal string Error => message;
         internal bool ShowReasonError => edited && string.IsNullOrWhiteSpace(draft);
-        internal FriendsSettingsProvider() : base("Project/RiseOn/Friends", SettingsScope.Project) { label = "Friends"; }
+        internal FriendsSettingsProvider() : base("Project/RiseOn/Friend", SettingsScope.Project) { label = "Friend"; }
         [SettingsProvider] private static SettingsProvider Create() { return new FriendsSettingsProvider(); }
-        [MenuItem("RiseOn/Friends/Settings")] internal static void Open() { SettingsService.OpenProjectSettings("Project/RiseOn/Friends"); }
+        [MenuItem("RiseOn/Friend/Settings")] internal static void Open() { SettingsService.OpenProjectSettings("Project/RiseOn/Friend"); }
         public override void OnActivate(string searchContext, UnityEngine.UIElements.VisualElement rootElement) { draft ??= FriendsSettings.Load()?.appliedReason ?? ""; Undo.undoRedoPerformed += Changed; }
         internal bool HasUnapplied => draft != null && draft != (FriendsSettings.Load()?.appliedReason ?? "");
         public override void OnDeactivate() {
             Undo.undoRedoPerformed -= Changed;
             if (!HasUnapplied) { ClearDraft(); return; }
             if (string.IsNullOrWhiteSpace(draft)) {
-                if (!EditorUtility.DisplayDialog("Invalid Friends access reason", "The access reason cannot be empty or whitespace. Keep the draft to correct it when you return, or discard it. Nothing will be applied.", "Keep draft", FriendsActions.DiscardReason)) ClearDraft();
+                if (!EditorUtility.DisplayDialog("Invalid Friend access reason", "The access reason cannot be empty or whitespace. Keep the draft to correct it when you return, or discard it. Nothing will be applied.", "Keep draft", FriendsActions.DiscardReason)) ClearDraft();
                 return;
             }
-            if (EditorUtility.DisplayDialog("Unapplied Friends access reason", "Choose " + FriendsActions.ApplyReason + " to save the text, or " + FriendsActions.DiscardReason + " to drop it? Exported Info.plist files are separate.", FriendsActions.ApplyReason, FriendsActions.DiscardReason)) ApplyDraft(draft);
+            if (EditorUtility.DisplayDialog("Unapplied Friend access reason", "Choose " + FriendsActions.ApplyReason + " to save the text, or " + FriendsActions.DiscardReason + " to drop it? Exported Info.plist files are separate.", FriendsActions.ApplyReason, FriendsActions.DiscardReason)) ApplyDraft(draft);
             else ClearDraft();
         }
         private void Changed() { preview = message = null; }
@@ -37,7 +37,7 @@ namespace RiseOn.Friends.Editor {
             scroll = EditorGUILayout.BeginScrollView(scroll);
             try {
                 SettingsIssue.Draw(FriendsValidation.Issues());
-                using (var section = Section.Foldout("Friends.Reason", "Access reason", "Only games installing Friends declare this iOS permission.")) {
+                using (var section = Section.Foldout("Friend.Reason", "Access reason", "Only games installing Friend declare this iOS permission.")) {
                     if (section.Open) {
                         EditorGUILayout.HelpBox("Write the reason players see in the iOS friends permission prompt. Localize InfoPlist.strings in your game. Android uses the platform consent screen.", MessageType.Info);
                         EditorGUI.BeginChangeCheck(); var next = EditorGUILayout.TextArea(draft, GUILayout.MinHeight(54)); if (EditorGUI.EndChangeCheck()) Draft = next;
@@ -49,7 +49,7 @@ namespace RiseOn.Friends.Editor {
                         if (GUILayout.Button(FriendsActions.PreviewReason)) { preview = draft; message = null; }
                         if (HasUnapplied && GUILayout.Button(FriendsActions.DiscardReason)) { ClearDraft(); draft = FriendsSettings.Load()?.appliedReason ?? ""; }
                         if (preview != null) {
-                            EditorGUILayout.HelpBox(FriendsActions.ApplyReason + " writes Assets/RiseOn/Friends/Resources/RiseOnFriendsSettings.asset. iOS builds add NSGKFriendListUsageDescription to the exported Info.plist with exactly this value:\n" + preview, MessageType.Info);
+                            EditorGUILayout.HelpBox(FriendsActions.ApplyReason + " writes Assets/RiseOn/Friend/Resources/RiseOnFriendsSettings.asset. iOS builds add NSGKFriendListUsageDescription to the exported Info.plist with exactly this value:\n" + preview, MessageType.Info);
                         }
                         using (new EditorGUI.DisabledScope(string.IsNullOrWhiteSpace(preview))) {
                             if (GUILayout.Button(FriendsActions.ApplyReason)) ApplyDraft(preview);
@@ -62,14 +62,14 @@ namespace RiseOn.Friends.Editor {
                         }
                     }
                 }
-                using (var section = Section.Foldout("Friends.Boot", "Boot", "Add FriendsSdk.Boot after AuthSdk.Boot.")) {
-                    if (section.Open) { EditorGUILayout.HelpBox("Friends boot prepares the adapter and observes Auth. It never loads friends or opens consent. LocalOnly keeps local play available.", MessageType.Info); if (GUILayout.Button("Open boot plan")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrapper"); }
+                using (var section = Section.Foldout("Friend.Boot", "Boot", "Add FriendSdk.Boot after AuthSdk.Boot.")) {
+                    if (section.Open) { EditorGUILayout.HelpBox("Friend boot prepares the adapter and observes Auth. It never loads friends or opens consent. LocalOnly keeps local play available.", MessageType.Info); if (GUILayout.Button("Open boot plan")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrap"); }
                 }
-                using (var section = Section.Foldout("Friends.Simulation", "Editor simulation", "Fixtures use the current AuthSdk simulation session.")) {
+                using (var section = Section.Foldout("Friend.Simulation", "Editor simulation", "Fixtures use the current AuthSdk simulation session.")) {
                     if (section.Open) {
                         var fixture = FriendsSimulationSettings.instance;
-                        ChoiceFieldUtils.Value(new GUIContent("Platform"), new[] { ("Android", AuthPlatform.Android), ("iOS", AuthPlatform.IOS) }, fixture.platform, value => Change(fixture, () => fixture.platform = value));
-                        ChoiceFieldUtils.Enum(new GUIContent("Scenario"), fixture.scenario, value => Change(fixture, () => fixture.scenario = value));
+                        ChoiceFieldUtility.Value(new GUIContent("Platform"), new[] { ("Android", AuthPlatform.Android), ("iOS", AuthPlatform.IOS) }, fixture.platform, value => Change(fixture, () => fixture.platform = value));
+                        ChoiceFieldUtility.Enum(new GUIContent("Scenario"), fixture.scenario, value => Change(fixture, () => fixture.scenario = value));
                         EditorGUI.BeginChangeCheck(); var count = EditorGUILayout.IntField(new GUIContent("Page count", "Overlay actions only; the SDK has no default page size."), fixture.count); var order = EditorGUILayout.IntField(new GUIContent("Overlay order", "Native simulation range: 30000–32767."), fixture.sortingOrder);
                         if (EditorGUI.EndChangeCheck()) Change(fixture, () => { fixture.count = Math.Max(1, count); fixture.sortingOrder = Mathf.Clamp(order, 30000, 32767); });
                         EditorGUILayout.HelpBox("Library/RiseOn/FriendsSimulation stores fixtures. Match Auth's simulation platform. Changes affect the next operation. Pending holds a callback until Complete pending is pressed.", MessageType.Info);
@@ -77,19 +77,19 @@ namespace RiseOn.Friends.Editor {
                     }
                 }
             } finally { EditorGUILayout.EndScrollView(); EditorGUIUtility.labelWidth = width; }
-            static void Change(FriendsSimulationSettings settings, Action action) { Undo.RecordObject(settings, "Change Friends simulation"); action(); settings.Store(); }
+            static void Change(FriendsSimulationSettings settings, Action action) { Undo.RecordObject(settings, "Change Friend simulation"); action(); settings.Store(); }
         }
         internal bool Run(Action action) { try { action(); message = null; return true; } catch (Exception error) { message = error.Message; return false; } }
         internal static void Apply(string value) {
             FriendsValidation.ValidateReason(value); var settings = FriendsSettings.Load();
             if (settings == null) {
-                Directory.CreateDirectory("Assets/RiseOn/Friends/Resources"); AssetDatabase.Refresh();
-                const string path = "Assets/RiseOn/Friends/Resources/RiseOnFriendsSettings.asset";
-                if (File.Exists(path)) throw new IOException("A different asset already occupies " + path + ". Move it before applying Friends settings.");
+                Directory.CreateDirectory("Assets/RiseOn/Friend/Resources"); AssetDatabase.Refresh();
+                const string path = "Assets/RiseOn/Friend/Resources/RiseOnFriendsSettings.asset";
+                if (File.Exists(path)) throw new IOException("A different asset already occupies " + path + ". Move it before applying Friend settings.");
                 settings = ScriptableObject.CreateInstance<FriendsSettings>(); settings.appliedReason = value;
                 try {
                     AssetDatabase.CreateAsset(settings, path);
-                    if (!AssetDatabase.Contains(settings)) throw new IOException("Unity could not create Friends settings. Your draft is preserved.");
+                    if (!AssetDatabase.Contains(settings)) throw new IOException("Unity could not create Friend settings. Your draft is preserved.");
                     Undo.RegisterCreatedObjectUndo(settings, FriendsActions.ApplyReason);
                 } catch { if (!AssetDatabase.Contains(settings)) UnityEngine.Object.DestroyImmediate(settings); throw; }
             } else {

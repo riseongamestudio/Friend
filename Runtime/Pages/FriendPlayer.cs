@@ -3,7 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using RiseOn.Auth;
 
-namespace RiseOn.Friends {
+namespace RiseOn.Friend {
     public sealed class FriendPlayer {
         /// <summary>Platform identity for service targets. Load friend photos through this FriendPlayer.</summary>
         public AuthPlayer Identity { get; }

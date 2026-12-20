@@ -1,6 +1,6 @@
 ﻿using RiseOn.Auth;
 
-namespace RiseOn.Friends {
+namespace RiseOn.Friend {
     public sealed class FriendsError {
         public FriendsCode Code { get; }
         public string Operation { get; }

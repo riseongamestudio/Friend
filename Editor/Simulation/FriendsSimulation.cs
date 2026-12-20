@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using RiseOn.Auth;
 using UnityEditor;
 
-namespace RiseOn.Friends.Editor {
+namespace RiseOn.Friend.Editor {
     [InitializeOnLoad] internal static class FriendsSimulation {
         internal static SimulationPlatform Current { get; private set; }
         static FriendsSimulation() {
@@ -11,13 +11,13 @@ namespace RiseOn.Friends.Editor {
             Undo.undoRedoPerformed += SaveUndo;
         }
         internal static void Install() {
-            FriendsSdk.editorPlatform = () => Current = new SimulationPlatform(FriendsSimulationSettings.instance.platform);
-            FriendsSdk.editorClock = () => DateTime.UtcNow.AddDays(FriendsSimulationSettings.instance.scenario is FriendsScenario.Expired ? 30 : 0);
-            FriendsSdk.editorStarted = FriendsSimulationOverlay.Show; FriendsSdk.editorStopped = FriendsSimulationOverlay.Stop;
+            FriendSdk.editorPlatform = () => Current = new SimulationPlatform(FriendsSimulationSettings.instance.platform);
+            FriendSdk.editorClock = () => DateTime.UtcNow.AddDays(FriendsSimulationSettings.instance.scenario is FriendsScenario.Expired ? 30 : 0);
+            FriendSdk.editorStarted = FriendsSimulationOverlay.Show; FriendSdk.editorStopped = FriendsSimulationOverlay.Stop;
         }
         private static void SaveUndo() { if (EditorUtility.IsDirty(FriendsSimulationSettings.instance)) FriendsSimulationSettings.instance.Store(); }
         private static void Changed(PlayModeStateChange state) { if (state is PlayModeStateChange.ExitingPlayMode) Stop(); if (state is PlayModeStateChange.EnteredPlayMode) Install(); }
-        private static void Stop() { FriendsSdk.Shutdown(); FriendsSimulationOverlay.Stop(); Current = null; }
+        private static void Stop() { FriendSdk.Shutdown(); FriendsSimulationOverlay.Stop(); Current = null; }
     }
     internal sealed class SimulationPlatform : IFriendsPlatform {
         private readonly AuthPlatform platform;

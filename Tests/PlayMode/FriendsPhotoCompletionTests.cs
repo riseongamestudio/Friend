@@ -5,7 +5,7 @@ using NUnit.Framework;
 using RiseOn.Auth;
 using UnityEngine.TestTools;
 
-namespace RiseOn.Friends.PlayTests {
+namespace RiseOn.Friend.PlayTests {
     internal sealed class FriendsPhotoCompletionTests {
         [UnityTest] public IEnumerator RevocationAfterPhotoCompletionButBeforeAuthValidationMustDropBytes() { return Check(Change.Revoke); }
         [UnityTest] public IEnumerator ReloadAfterPhotoCompletionButBeforeAuthValidationMustDropBytes() { return Check(Change.Reload); }
@@ -51,7 +51,7 @@ namespace RiseOn.Friends.PlayTests {
                     break;
             }
             if (change is Change.Revoke or Change.Reload or Change.Shutdown) Assert.That(session.State.InvalidationVersion, Is.GreaterThan(before));
-            Assert.That(AuthSdk.State.Generation, Is.EqualTo(generation), "Friends invalidation must not imitate an Auth account switch.");
+            Assert.That(AuthSdk.State.Generation, Is.EqualTo(generation), "Friend invalidation must not imitate an Auth account switch.");
             while (!photo.IsCompleted) yield return null;
             Assert.That(AuthSdk.State.Generation, Is.EqualTo(generation));
             if (change is Change.Revoke) Assert.That(session.State.Access, Is.EqualTo(FriendsAccess.Denied));

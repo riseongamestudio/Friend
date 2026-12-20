@@ -1,4 +1,4 @@
-﻿namespace RiseOn.Friends.Editor {
+﻿namespace RiseOn.Friend.Editor {
     // UI, Undo, diagnostics, and generated headers share these action names.
     internal static class FriendsActions {
         internal const string PreviewReason = "Preview reason changes";
