@@ -1,4 +1,4 @@
-﻿# RiseOn Friend
+# RiseOn Friend
 
 ## Contents
 This package provides the Friend runtime, editor settings, native adapters, and tests.
@@ -11,7 +11,7 @@ Add `com.riseon.friend` from the RiseOn registry. For local development use `htt
 
 <!-- riseon:self-install -->
 ```json
-"com.riseon.friend": "4.0.6"
+"com.riseon.friend": "4.0.7"
 ```
 <!-- /riseon:self-install -->
 
@@ -34,3 +34,14 @@ See `CHANGELOG.md` for the current release history.
 
 ## License
 See `LICENSE.md`.
+
+## Headless authoring
+
+Core 8.0.21 exposes typed local access-reason actions:
+
+- `friend.settings.create` with `{"reason":"Game-specific friends access reason"}` creates official settings when absent. Existing settings are retained.
+- `friend.settings.preview` with the same input reviews the access-reason asset and metadata changes.
+- `friend.settings.apply` writes that explicit reason through the official editor writer, saves it durably, and returns `noOp` when current.
+- `friend.settings.validate` accepts `{}` and validates the currently applied local access reason.
+
+Reason text is required, nonempty and preserved exactly. Unknown/duplicate fields and coerced scalar types are rejected. An unmodified preview, current revision and Core mutation transaction outside Play mode are required for writes. Ambiguous settings, package-owned assets, occupied paths and orphan metadata fail closed. Readback verifies every written file; authoring needs no script compilation. These actions never sign in, load friends, prompt consent, contact accounts/devices, modify simulation or replace an exported Info.plist.

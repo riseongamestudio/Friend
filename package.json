@@ -1,10 +1,10 @@
-﻿{
+{
   "name": "com.riseon.friend",
-  "version": "4.0.6",
+  "version": "4.0.7",
   "displayName": "RiseOn Friend",
   "description": "Platform friends, explicit consent, and native friend request UI",
   "unity": "6000.7",
-  "documentationUrl": "https://github.com/riseongamestudio/Friend/blob/v4.0.6/README.md",
+  "documentationUrl": "https://github.com/riseongamestudio/Friend/blob/v4.0.7/README.md",
   "author": {
     "name": "RiseOn"
   },
@@ -12,7 +12,7 @@
     "com.riseon.auth": "5.0.5",
     "com.riseon.bootstrap": "6.0.11",
     "com.riseon.debug": "5.0.8",
-    "com.riseon.core": "8.0.19",
+    "com.riseon.core": "8.0.21",
     "com.google.play.games": "2.3.0",
     "com.unity.modules.androidjni": "1.0.0",
     "com.unity.modules.uielements": "1.0.0",

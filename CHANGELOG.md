@@ -4,6 +4,20 @@ Integrators and maintainers follow [Keep a Changelog](https://keepachangelog.com
 
 ## [Unreleased]
 
+### Fixed
+
+- Bind headless action descriptions and missing-reason diagnostics to the shared action labels; stale-plan errors identify the exact preview action to retry.
+
+## [4.0.7] - 2026-12-20
+
+### Added
+
+- Add typed headless local authoring create/validate/preview/apply actions, guarded Core mutations, stale-plan checks, settings ownership protection, explicit file previews and verified readback. Pin Core 8.0.21.
+
+### Fixed
+
+- Align the launcher bundle manifest with the existing tooling pin so checksum verification includes the shared rename tools.
+
 ## [4.0.6] - 2026-12-19
 
 - Published the Unity 6000.7 package as `com.riseon.friend`.
