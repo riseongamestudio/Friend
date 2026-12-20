@@ -23,7 +23,7 @@ namespace RiseOn.Friend.Editor {
             }
             if (settings && !string.IsNullOrWhiteSpace(settings.appliedReason)) return System.Array.Empty<IssueDescriptor>();
             return new[] { new IssueDescriptor("friend/reason/missing", "friend.reason-missing", context.Target == BuildTarget.iOS ? IssueSeverity.Error : IssueSeverity.Info,
-                context.Target == BuildTarget.iOS, "ios", "Apply a game-specific Friend access reason before building iOS.") };
+                context.Target == BuildTarget.iOS, "ios", "Use " + FriendsActions.ApplyReason + " with a game-specific reason before building iOS.") };
         }
     }
 }

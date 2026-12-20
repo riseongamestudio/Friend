@@ -29,7 +29,7 @@ namespace RiseOn.Friend.Editor {
             if (id is not (FriendSetupAction.Create or FriendSetupAction.Validate or FriendSetupAction.PreviewCatalog or FriendSetupAction.ApplyCatalog)) throw new InvalidOperationException("Unknown Friend authoring action.");
             var settings = Find();
             if (id == FriendSetupAction.Validate) {
-                if (!settings || string.IsNullOrWhiteSpace(settings.appliedReason)) throw new InvalidOperationException("Apply a game-specific Friend access reason before validating it.");
+                if (!settings || string.IsNullOrWhiteSpace(settings.appliedReason)) throw new InvalidOperationException("Use " + FriendsActions.ApplyReason + " with a game-specific reason before validating it.");
                 return new List<FileChange>();
             }
             ValidateReason(reason);

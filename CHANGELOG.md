@@ -4,6 +4,10 @@ Integrators and maintainers follow [Keep a Changelog](https://keepachangelog.com
 
 ## [Unreleased]
 
+### Fixed
+
+- Bind headless action descriptions and missing-reason diagnostics to the shared action labels; stale-plan errors identify the exact preview action to retry.
+
 ## [4.0.7] - 2026-12-20
 
 ### Added

@@ -25,7 +25,7 @@ namespace RiseOn.Friend.Editor {
                 headless = true,
                 requiresRequestId = id is Create or ApplyCatalog,
                 requiresRecompile = false,
-                description = id == Create ? "Create Friend access-reason settings without replacing an existing asset" : id == Validate ? "Validate the applied Friend access reason without writing" : id == PreviewCatalog ? "Preview the explicit Friend access reason without writing" : "Apply the explicit Friend access reason through the official editor writer",
+                description = id == Create ? "Create Friend access-reason settings without replacing an existing asset" : id == Validate ? "Validate the applied Friend access reason without writing" : id == PreviewCatalog ? FriendsActions.PreviewReason + ": inspect the explicit access reason without writing" : FriendsActions.ApplyReason + ": save the explicit reason through the official editor writer",
                 sideEffects = id == Create ? "Creates access-reason settings and Unity metadata; never accesses accounts or prompts consent" : id is Validate or PreviewCatalog ? "None" : "Writes the project-owned access-reason asset; never edits an exported plist or accesses accounts, consent or a device"
             };
         }
@@ -41,7 +41,7 @@ namespace RiseOn.Friend.Editor {
             var revision = backend.Revision;
             var state = backend.State;
             var changes = backend.Preview(Descriptor.id, reason);
-            if (revision != backend.Revision || state != backend.State) throw new InvalidOperationException("Friend authoring changed during preview. Preview again.");
+            if (revision != backend.Revision || state != backend.State) throw new InvalidOperationException("Friend authoring changed during preview. Run " + PreviewCatalog + " again.");
             return new ActionPlan {
                 actionId = Descriptor.id, inputJson = inputJson ?? "{}", revision = revision, preparationJson = Preparation(state, reason),
                 changes = changes, requiresRecompile = false,
@@ -50,15 +50,15 @@ namespace RiseOn.Friend.Editor {
         }
 
         public ActionResult Apply(ActionPlan plan, string expectedRevision) {
-            if (plan == null || string.IsNullOrEmpty(expectedRevision) || plan.revision != expectedRevision || expectedRevision != backend.Revision) return Error("stalePlan", "Friend project revision changed. Preview again.");
+            if (plan == null || string.IsNullOrEmpty(expectedRevision) || plan.revision != expectedRevision || expectedRevision != backend.Revision) return Error("stalePlan", "Friend project revision changed. Run " + PreviewCatalog + " again.");
             if (plan.actionId != Descriptor.id) return Error("invalidInput", "The plan belongs to another action.");
             string reason;
             try { reason = ReadReason(Descriptor.id, plan.inputJson); } catch (ArgumentException) { return Error("invalidInput", "Friend settings require a valid reason input; validate uses an empty JSON object."); }
             try {
-                if (string.IsNullOrEmpty(plan.preparationJson) || plan.preparationJson != Preparation(backend.State, reason)) return Error("stalePlan", "Friend authoring or settings outputs changed. Preview again.");
+                if (string.IsNullOrEmpty(plan.preparationJson) || plan.preparationJson != Preparation(backend.State, reason)) return Error("stalePlan", "Friend authoring or settings outputs changed. Run " + PreviewCatalog + " again.");
                 if (Descriptor.id is Create or ApplyCatalog && backend.Playing) return Error("unsupportedMode", "Change Friend authoring outside Play mode.");
                 var changes = backend.Preview(Descriptor.id, reason);
-                if (expectedRevision != backend.Revision || plan.preparationJson != Preparation(backend.State, reason) || !SameChanges(plan.changes, changes)) return Error("stalePlan", "Friend outputs changed after preview. Preview again.");
+                if (expectedRevision != backend.Revision || plan.preparationJson != Preparation(backend.State, reason) || !SameChanges(plan.changes, changes)) return Error("stalePlan", "Friend outputs changed after preview. Run " + PreviewCatalog + " again.");
                 if (Descriptor.id is Validate or PreviewCatalog) return new ActionResult { status = "previewed", changes = changes };
                 if (changes.Count == 0) return new ActionResult { status = "noOp" };
                 backend.Apply(Descriptor.id, reason);
