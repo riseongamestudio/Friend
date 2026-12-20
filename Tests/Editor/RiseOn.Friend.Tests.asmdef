@@ -5,7 +5,8 @@
     "RiseOn.Friend",
     "RiseOn.Friend.Editor",
     "RiseOn.Core.Editor",
-    "RiseOn.Auth"
+    "RiseOn.Auth",
+    "RiseOn.Core.TestSupport"
   ],
   "includePlatforms": [
     "Editor"
