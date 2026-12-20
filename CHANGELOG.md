@@ -4,10 +4,6 @@ Integrators and maintainers follow [Keep a Changelog](https://keepachangelog.com
 
 ## [Unreleased]
 
-### Fixed
-
-- Bind headless action descriptions and missing-reason diagnostics to the shared action labels; stale-plan errors identify the exact preview action to retry.
-
 ## [4.0.7] - 2026-12-20
 
 ### Added
@@ -17,6 +13,8 @@ Integrators and maintainers follow [Keep a Changelog](https://keepachangelog.com
 ### Fixed
 
 - Align the launcher bundle manifest with the existing tooling pin so checksum verification includes the shared rename tools.
+
+- Bind headless action descriptions and missing-reason diagnostics to the shared action labels; stale-plan errors identify the exact preview action to retry.
 
 ## [4.0.6] - 2026-12-19
 
