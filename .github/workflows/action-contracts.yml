@@ -31,5 +31,5 @@ jobs:
         working-directory: ${{ runner.temp }}/contract-auth
         run: dotnet run --project Tests~/ActionContracts/ActionContractChecks.csproj -c Release
         env:
-          AUTH_CONTRACT_FRIENDS: ${{ github.workspace }}
+          AUTH_CONTRACT_FRIEND: ${{ github.workspace }}
           AUTH_CONTRACT_LEADERBOARD: ${{ runner.temp }}/contract-leaderboard
