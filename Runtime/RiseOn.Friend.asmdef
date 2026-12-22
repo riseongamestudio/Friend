@@ -2,6 +2,7 @@
   "name": "RiseOn.Friend",
   "rootNamespace": "RiseOn.Friend",
   "references": [
+    "UniTask",
     "RiseOn.Auth",
     "RiseOn.Bootstrap",
     "RiseOn.Core"
