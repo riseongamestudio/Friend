@@ -6,6 +6,8 @@ Integrators and maintainers follow [Keep a Changelog](https://keepachangelog.com
 
 - No App Open ad follows the friend access and add-friend screens.
 - Use singular Friend type names throughout the API, editor, analyzer and native bridge.
+- The menu opens Friend directly, without a "Settings" child.
+- The link to Bootstrap is the shared one, in the same place on every settings page.
 
 ## [4.0.7] - 2026-12-20
 

@@ -2,6 +2,7 @@
   "name": "RiseOn.Friend.Editor",
   "rootNamespace": "RiseOn.Friend.Editor",
   "references": [
+    "RiseOn.Bootstrap.Editor",
     "RiseOn.Friend",
     "RiseOn.Auth",
     "RiseOn.Core.Editor",
