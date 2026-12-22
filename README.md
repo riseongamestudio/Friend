@@ -4,18 +4,49 @@
 This package provides the Friend runtime, editor settings, native adapters, and tests.
 
 ## Requirements
-Unity 6000.7.0f1 or newer in the RiseOn 6.7 line. Install Odin Inspector 4.1 and define `ODIN_INSPECTOR_4_1`.
+
+| Dependency | Installation | Purpose |
+|---|---|---|
+| Unity 6000.7.0f1 or newer | Unity Hub | Editor and builds |
+| [Odin Inspector](https://odininspector.com) 4.1 | By hand from the Asset Store, before this package | Editor controls; every RiseOn package requires it |
+| `com.cysharp.unitask` | Automatic, OpenUPM registry | Async API |
+| `com.riseon.auth` | Automatic, RiseOn registry | Signed-in player |
+| `com.riseon.bootstrap` | Automatic, RiseOn registry | Boot steps and startup order |
+| `com.riseon.debug` | Automatic, RiseOn registry | Developer tools |
+| `com.riseon.core` | Automatic, RiseOn registry | Settings pages and shared utilities |
+| `com.google.play.games` | Automatic, OpenUPM registry | Google Play Games on Android |
+| `com.unity.modules.androidjni` | Automatic, built into Unity | Android bridge |
+| `com.unity.modules.uielements` | Automatic, built into Unity | UI Toolkit views |
+| `com.unity.modules.unitywebrequesttexture` | Automatic, built into Unity | Photo downloads |
+| `com.unity.modules.imageconversion` | Automatic, built into Unity | Photo bytes |
+| `com.unity.modules.imgui` | Automatic, built into Unity | Editor settings pages |
+| `com.annulusgames.lit-motion` | Automatic, OpenUPM registry | Animation |
+
+The `ODIN_INSPECTOR_4_1` scripting symbol must be defined.
+
+iOS: install Apple's `com.apple.unityplugin.gamekit` package as described in the [Auth README](https://github.com/riseongamestudio/Auth/blob/main/README.md). Windows projects do not need it and must not add it.
 
 ## Installation
-Add `com.riseon.friend` from the RiseOn registry. For local development use `https://github.com/riseongamestudio/Friend.git` or `file:<checkout folder>/Friend`. The package folder is the repository root.
+
+Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep the registries and packages the project already has.
 
 <!-- riseon:self-install -->
 ```json
-"com.riseon.friend": "4.0.7"
+{
+  "scopedRegistries": [
+    { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon"] },
+    { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
+  ],
+  "dependencies": {
+    "com.riseon.friend": "4.0.7"
+  }
+}
 ```
 <!-- /riseon:self-install -->
 
-The package uses RiseOn Auth, Bootstrap, Debug, and Core.
+Git: in Package Manager, choose **Add package from git URL** and enter `https://github.com/riseongamestudio/Friend.git`. Keep the registries above: the dependencies come from them.
+
+Local: set the dependency to a `file:` path, `"com.riseon.friend": "file:D:/path/to/Friend"`. Keep the registries above: the dependencies come from them.
 
 ## Overview
 The package exposes a platform-neutral friends session and native adapters for Google Play Games and Apple Game Center. The game owns presentation and storage of friend rows.
@@ -65,7 +96,7 @@ See `LICENSE.md`.
 
 ## Headless authoring
 
-Core 8.0.21 exposes typed local access-reason actions:
+Core exposes typed local access-reason actions:
 
 - `friend.settings.create` with `{"reason":"Game-specific friends access reason"}` creates official settings when absent. Existing settings are retained.
 - `friend.settings.preview` with the same input reviews the access-reason asset and metadata changes.
