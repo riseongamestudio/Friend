@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using Cysharp.Threading.Tasks;
+using System.Collections;
 using NUnit.Framework;
 using RiseOn.Auth;
 using UnityEngine;
@@ -9,7 +10,7 @@ namespace RiseOn.Friend.PlayTests {
     internal sealed class FriendLifecycleTests {
         [UnityTest] public IEnumerator BootAndEditorPaginationUseAuthGeneration() {
             FriendSdk.Shutdown();
-            var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None); while (!auth.IsCompleted) yield return null;
+            var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None).AsTask(); while (!auth.IsCompleted) yield return null;
             Assert.That((AuthSdk.State.Status is AuthStatus.SignedIn), Is.True); Assert.That(AuthSdk.State.Status, Is.EqualTo(AuthStatus.SignedIn));
             FriendSdk.Initialize(); Assert.That(FriendSdk.State.Generation, Is.EqualTo(AuthSdk.State.Generation));
             Assert.That(FriendSdk.State.Access, Is.EqualTo(FriendAccess.Unknown));

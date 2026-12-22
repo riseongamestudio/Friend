@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Cysharp.Threading.Tasks;
+using System;
 using System.Collections;
 using System.Threading.Tasks;
 using NUnit.Framework;
@@ -10,7 +11,7 @@ namespace RiseOn.Friend.PlayTests {
         [UnityTest] public IEnumerator RevocationDropsLatePhotoBytes() { return Photo(false); }
         [UnityTest] public IEnumerator RevocationPreservesNativePhotoFailure() { return Photo(true); }
         private static IEnumerator Photo(bool failure) {
-            var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None); while (!auth.IsCompleted) yield return null; Assert.That((AuthSdk.State.Status is AuthStatus.SignedIn), Is.True);
+            var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None).AsTask(); while (!auth.IsCompleted) yield return null; Assert.That((AuthSdk.State.Status is AuthStatus.SignedIn), Is.True);
             var native = new PhotoPlatform(); using var session = new FriendSession(native, _ => Task.FromResult<FriendError>(null));
             var owner = AuthSdk.State.Generation; session.SetAuth(AuthStatus.SignedIn, AuthSdk.State.Platform, owner);
             var page = session.Load(1, null, true); while (!page.IsCompleted) yield return null; Assert.That(page.Result.Succeeded, Is.True);

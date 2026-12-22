@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Cysharp.Threading.Tasks;
+using System;
 using System.Collections;
 using System.Threading.Tasks;
 using NUnit.Framework;
@@ -15,7 +16,7 @@ namespace RiseOn.Friend.PlayTests {
         [UnityTest] public IEnumerator ValidPhotoCompletionRetainsBytes() { return Check(Change.None); }
         private enum Change { None, Revoke, Reload, Shutdown, Expire, Restricted, Consent, Request, Resume, Account, SignOut }
         private static IEnumerator Check(Change change, bool failure = false) {
-            var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None);
+            var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None).AsTask();
             while (!auth.IsCompleted) yield return null;
             Assert.That((AuthSdk.State.Status is AuthStatus.SignedIn), Is.True);
             if (change is Change.Expire) Assert.That(AuthSdk.State.Platform, Is.EqualTo(AuthPlatform.Android), "The expiry contract applies to Android friend data.");
@@ -72,7 +73,7 @@ namespace RiseOn.Friend.PlayTests {
         [UnityTest] public IEnumerator EveryLeaseInvalidationDuringNativePhotoDropsSuccessAndPreservesFailure() { return Matrix(1); }
         [UnityTest] public IEnumerator EveryLeaseInvalidationDuringAuthCompletionDropsSuccessAndPreservesFailure() { return Matrix(2); }
         [UnityTest] public IEnumerator MissingPhotoSucceedsWithNullWithoutUsingAuthNativeFallback() {
-            var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None); while (!auth.IsCompleted) yield return null;
+            var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None).AsTask(); while (!auth.IsCompleted) yield return null;
             Assert.That((AuthSdk.State.Status is AuthStatus.SignedIn), Is.True);
             var native = new PhotoPlatform { noLoader = true };
             using var session = new FriendSession(native, _ => Task.FromResult<FriendError>(null));
@@ -92,7 +93,7 @@ namespace RiseOn.Friend.PlayTests {
             Assert.That(shown.Result.Succeeded, Is.True); Assert.That(native.target, Is.SameAs(player.Identity));
         }
         [UnityTest] public IEnumerator CancelingOnePhotoWaiterDoesNotCancelAnotherOrTheNativeRequest() {
-            var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None); while (!auth.IsCompleted) yield return null;
+            var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None).AsTask(); while (!auth.IsCompleted) yield return null;
             Assert.That((AuthSdk.State.Status is AuthStatus.SignedIn), Is.True);
             var native = new PhotoPlatform();
             using var session = new FriendSession(native, _ => Task.FromResult<FriendError>(null));
@@ -110,7 +111,7 @@ namespace RiseOn.Friend.PlayTests {
             Assert.That(second.Result.Succeeded, Is.True); Assert.That(second.Result.Value.Png.ToArray(), Is.EqualTo(new byte[] { 4, 5 }));
         }
         [UnityTest] public IEnumerator PreCanceledPhotoDoesNotStartNativeWork() {
-            var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None); while (!auth.IsCompleted) yield return null;
+            var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None).AsTask(); while (!auth.IsCompleted) yield return null;
             Assert.That((AuthSdk.State.Status is AuthStatus.SignedIn), Is.True);
             var native = new PhotoPlatform();
             using var session = new FriendSession(native, _ => Task.FromResult<FriendError>(null));
@@ -122,7 +123,7 @@ namespace RiseOn.Friend.PlayTests {
             Assert.That(photo.Result.Error.Code, Is.EqualTo(AuthCode.Canceled)); Assert.That(native.started, Is.False);
         }
         [UnityTest] public IEnumerator WorkerPhotoCallAndNativeCallbackUseMainThreadValidation() {
-            var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None); while (!auth.IsCompleted) yield return null;
+            var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None).AsTask(); while (!auth.IsCompleted) yield return null;
             Assert.That((AuthSdk.State.Status is AuthStatus.SignedIn), Is.True);
             var thread = Environment.CurrentManagedThreadId;
             var native = new PhotoPlatform(); var clockThread = thread;
@@ -138,7 +139,7 @@ namespace RiseOn.Friend.PlayTests {
             Assert.That(native.loadThread, Is.EqualTo(thread)); Assert.That(clockThread, Is.EqualTo(thread));
         }
         [UnityTest] public IEnumerator ObservedExpiryIsTerminalEvenIfClockMovesBack() {
-            var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None); while (!auth.IsCompleted) yield return null;
+            var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None).AsTask(); while (!auth.IsCompleted) yield return null;
             Assert.That((AuthSdk.State.Status is AuthStatus.SignedIn), Is.True);
             var now = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
             var native = new PhotoPlatform();
@@ -153,7 +154,7 @@ namespace RiseOn.Friend.PlayTests {
             Assert.That(retried.Result.Error.Code, Is.EqualTo(AuthCode.StaleSession)); Assert.That(native.started, Is.False);
         }
         [UnityTest] public IEnumerator ReloadRejectsOldPlayerButNewPlayerCanStillLoadPhoto() {
-            var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None); while (!auth.IsCompleted) yield return null;
+            var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None).AsTask(); while (!auth.IsCompleted) yield return null;
             Assert.That((AuthSdk.State.Status is AuthStatus.SignedIn), Is.True);
             var native = new PhotoPlatform();
             using var session = new FriendSession(native, _ => Task.FromResult<FriendError>(null));
@@ -168,7 +169,7 @@ namespace RiseOn.Friend.PlayTests {
             Assert.That(current.Result.Succeeded, Is.True); Assert.That(current.Result.Value.Png.ToArray(), Is.EqualTo(new byte[] { 7 }));
         }
         private static IEnumerator Matrix(int stage) {
-            var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None); while (!auth.IsCompleted) yield return null;
+            var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None).AsTask(); while (!auth.IsCompleted) yield return null;
             Assert.That((AuthSdk.State.Status is AuthStatus.SignedIn), Is.True);
             Assert.That(AuthSdk.State.Platform, Is.EqualTo(AuthPlatform.Android));
             var changes = new[] { Change.Revoke, Change.Restricted, Change.Consent, Change.Reload, Change.Request, Change.Resume, Change.Account, Change.SignOut, Change.Shutdown, Change.Expire };
