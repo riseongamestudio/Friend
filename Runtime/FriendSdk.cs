@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using RiseOn.Auth;
 using RiseOn.Bootstrap;
+using RiseOn.Core;
 using UnityEngine;
 
 namespace RiseOn.Friend {
@@ -56,8 +57,8 @@ namespace RiseOn.Friend {
         public static Task<FriendResult<FriendPage>> LoadFriendsAsync(int count, FriendCursor next = null, bool forceReload = false, CancellationToken token = default) {
             return Run(() => session.Load(count, next, forceReload), token, "LoadFriends");
         }
-        public static Task<FriendResult<FriendState>> RequestFriendsAccessAsync(CancellationToken token = default) { return Run(() => session.RequestAccess(), token, "RequestFriendsAccess"); }
-        public static Task<FriendResult<FriendPresentation>> ShowAddFriendAsync(AuthPlayer target = null, CancellationToken token = default) { return Run(() => session.Show(target), token, "ShowAddFriend"); }
+        public static Task<FriendResult<FriendState>> RequestFriendsAccessAsync(CancellationToken token = default) { return Run(() => PlannedLeave.During(session.RequestAccess()), token, "RequestFriendsAccess"); }
+        public static Task<FriendResult<FriendPresentation>> ShowAddFriendAsync(AuthPlayer target = null, CancellationToken token = default) { return Run(() => PlannedLeave.During(session.Show(target)), token, "ShowAddFriend"); }
         private static Task<FriendResult<T>> Run<T>(Func<Task<FriendResult<T>>> action, CancellationToken token, string operation) {
             return FriendThread.Run(() => token.IsCancellationRequested ? Task.FromResult(new FriendResult<T>(new FriendError(FriendCode.Canceled, operation, AuthSdk.State.Platform))) : session == null
                 ? Task.FromResult(new FriendResult<T>(new FriendError(FriendCode.NotStarted, operation, AuthSdk.State.Platform, "Run FriendSdk.Boot first.")))

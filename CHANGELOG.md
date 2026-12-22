@@ -4,6 +4,7 @@ Integrators and maintainers follow [Keep a Changelog](https://keepachangelog.com
 
 ## [Unreleased]
 
+- No App Open ad follows the friend access and add-friend screens.
 - Use singular Friend type names throughout the API, editor, analyzer and native bridge.
 
 ## [4.0.7] - 2026-12-20

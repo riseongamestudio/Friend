@@ -3,7 +3,8 @@
   "rootNamespace": "RiseOn.Friend",
   "references": [
     "RiseOn.Auth",
-    "RiseOn.Bootstrap"
+    "RiseOn.Bootstrap",
+    "RiseOn.Core"
   ],
   "includePlatforms": [],
   "defineConstraints": [
