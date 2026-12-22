@@ -55,10 +55,19 @@ The package exposes a platform-neutral friends session and native adapters for G
 Include `AuthSdk.Boot` and `FriendSdk.Boot` in the boot plan. A call made before Boot finishes waits for it; if Boot fails or the platform is unsupported it returns that code.
 
 ```csharp
-var page = await FriendSdk.LoadFriendsAsync(20, token: token);
-if (page.IsSuccess) Show(page.Value);
-else if (page.Code is FriendCode.ConsentRequired) await FriendSdk.RequestFriendsAccessAsync(token);
-else Debug.Log($"{page.Code}: {page.Error.Message}");
+using System.Threading;
+using Cysharp.Threading.Tasks;
+using RiseOn.Friend;
+using UnityEngine;
+
+public sealed class FriendList  {
+    public static async UniTask LoadAsync(CancellationToken token) {
+        var page = await FriendSdk.LoadFriendsAsync(20, token: token);
+        if (page.IsSuccess) Debug.Log(page.Value);   // draw the friends here
+        else if (page.Code is FriendCode.ConsentRequired) await FriendSdk.RequestFriendsAccessAsync(token);
+        else Debug.Log($"{page.Code}: {page.Error.Message}");
+    }
+}
 ```
 
 Every call returns a `RiseOn.Core.Result<T, FriendCode>`: reading `Value` of a failed result throws. Canceling the token throws `OperationCanceledException`; a player closing a platform screen is a result code.
