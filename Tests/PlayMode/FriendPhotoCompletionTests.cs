@@ -105,7 +105,7 @@ namespace RiseOn.Friend.PlayTests {
             var second = page.Result.Value.Players[0].LoadPhotoAsync().AsTask();
             while (!native.started) yield return null;
             canceled.Cancel(); while (!first.IsCompleted) yield return null;
-            Assert.That(first.IsCanceled, Is.True);
+            Assert.That(first.Exception?.GetBaseException(), Is.InstanceOf<System.OperationCanceledException>());
             Assert.That(native.pending.UnsafeGetStatus(), Is.EqualTo(UniTaskStatus.Pending)); Assert.That(second.IsCompleted, Is.False);
             native.pending.TrySetResult(Result<AuthPhoto, AuthCode>.Success(new AuthPhoto(new byte[] { 4, 5 }), AuthCode.Success));
             while (!second.IsCompleted) yield return null;
@@ -121,7 +121,7 @@ namespace RiseOn.Friend.PlayTests {
             using var canceled = new System.Threading.CancellationTokenSource(); canceled.Cancel();
             var photo = page.Result.Value.Players[0].LoadPhotoAsync(canceled.Token).AsTask();
             while (!photo.IsCompleted) yield return null;
-            Assert.That(photo.IsCanceled, Is.True); Assert.That(native.started, Is.False);
+            Assert.That(photo.Exception?.GetBaseException(), Is.InstanceOf<System.OperationCanceledException>()); Assert.That(native.started, Is.False);
         }
         [UnityTest] public IEnumerator WorkerPhotoCallAndNativeCallbackUseMainThreadValidation() {
             var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None).AsTask(); while (!auth.IsCompleted) yield return null;
