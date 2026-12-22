@@ -4,6 +4,7 @@ Integrators and maintainers follow [Keep a Changelog](https://keepachangelog.com
 
 ## [Unreleased]
 
+- **Breaking:** needs RiseOn.Bootstrap 7, whose boot steps return `UniTask`.
 - No App Open ad follows the friend access and add-friend screens.
 - Use singular Friend type names throughout the API, editor, analyzer and native bridge.
 - The menu opens Friend directly, without a "Settings" child.
