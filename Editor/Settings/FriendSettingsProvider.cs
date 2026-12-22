@@ -37,6 +37,7 @@ namespace RiseOn.Friend.Editor {
             scroll = EditorGUILayout.BeginScrollView(scroll);
             try {
                 SettingsIssue.Draw(FriendValidation.Issues());
+                RiseOn.Bootstrap.Editor.BootSettingsNavigation.DrawLink(FriendSdk.Boot);
                 using (var section = Section.Foldout("Friend.Reason", "Access reason", "Only games installing Friend declare this iOS permission.")) {
                     if (section.Open) {
                         EditorGUILayout.HelpBox("Write the reason players see in the iOS friends permission prompt. Localize InfoPlist.strings in your game. Android uses the platform consent screen.", MessageType.Info);
@@ -61,9 +62,6 @@ namespace RiseOn.Friend.Editor {
                             if (GUILayout.Button("Replace access reason in export")) Run(() => FriendValidation.Write(path, FriendSettings.Load()?.appliedReason, true));
                         }
                     }
-                }
-                using (var section = Section.Foldout("Friend.Boot", "Boot", "Add FriendSdk.Boot after AuthSdk.Boot.")) {
-                    if (section.Open) { EditorGUILayout.HelpBox("Friend boot prepares the adapter and observes Auth. It never loads friends or opens consent. LocalOnly keeps local play available.", MessageType.Info); if (GUILayout.Button("Open boot plan")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrap"); }
                 }
                 using (var section = Section.Foldout("Friend.Simulation", "Editor simulation", "Fixtures use the current AuthSdk simulation session.")) {
                     if (section.Open) {
