@@ -15,7 +15,7 @@ namespace RiseOn.Friend.Editor {
         internal bool ShowReasonError => edited && string.IsNullOrWhiteSpace(draft);
         internal FriendSettingsProvider() : base("Project/RiseOn/Friend", SettingsScope.Project) { label = "Friend"; }
         [SettingsProvider] private static SettingsProvider Create() { return new FriendSettingsProvider(); }
-        [MenuItem("RiseOn/Friend/Settings")] internal static void Open() { SettingsService.OpenProjectSettings("Project/RiseOn/Friend"); }
+        [MenuItem("RiseOn/Friend", priority = 1000)] internal static void Open() { SettingsService.OpenProjectSettings("Project/RiseOn/Friend"); }
         public override void OnActivate(string searchContext, UnityEngine.UIElements.VisualElement rootElement) { draft ??= FriendSettings.Load()?.appliedReason ?? ""; Undo.undoRedoPerformed += Changed; }
         internal bool HasUnapplied => draft != null && draft != (FriendSettings.Load()?.appliedReason ?? "");
         public override void OnDeactivate() {

@@ -5,6 +5,7 @@ Integrators and maintainers follow [Keep a Changelog](https://keepachangelog.com
 ## [Unreleased]
 
 - Use singular Friend type names throughout the API, editor, analyzer and native bridge.
+- The menu opens Friend directly, without a "Settings" child.
 
 ## [4.0.7] - 2026-12-20
 
