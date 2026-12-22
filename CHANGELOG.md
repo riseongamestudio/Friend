@@ -2,7 +2,7 @@
 
 Integrators and maintainers follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [5.0.0] - 2026-12-23
 
 - **Breaking:** needs RiseOn.Bootstrap 7, whose boot steps return `UniTask`.
 - **Breaking:** `FriendResult<T>` and `FriendError` -> `RiseOn.Core.Result<T, FriendCode>` and `ResultError` (`Succeeded` -> `IsSuccess`, `Error.Code` -> `Code`); `FriendState.Error` is a `ResultError` next to `FriendState.Code`.
