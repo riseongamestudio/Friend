@@ -1,7 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using RiseOn.Auth;
 using RiseOn.Bootstrap;
 using RiseOn.Core;
@@ -11,17 +11,19 @@ namespace RiseOn.Friend {
     public static class FriendSdk {
         private static FriendSession session;
         private static FriendHost host;
-        private static IDisposable auth;
-        private static readonly List<Subscription> observers = new();
-        private static FriendState initial = new(FriendAccess.Unknown, 0, 0, 0, FriendInvalidation.None, null);
+        private static Action<AuthState> auth;
+        private static FriendState initial = new(FriendAccess.Unknown, 0, 0, 0, FriendInvalidation.None, FriendCode.Success, null);
         private static readonly FriendBootStep boot = new();
         internal static Func<IFriendPlatform> editorPlatform;
         internal static Action editorStarted, editorStopped;
         internal static Func<DateTime> editorClock;
         public static BootStep Boot => boot;
+        public static bool IsReady => session != null;
         public static FriendState State => session?.State ?? initial;
+        /// <summary>Raised on the main thread when <see cref="State"/> changes. Nothing is replayed, so read State after subscribing.</summary>
+        public static event Action<FriendState> StateChanged;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Reset() { Shutdown(); initial = new(FriendAccess.Unknown, 0, 0, 0, FriendInvalidation.None, null); }
+        private static void Reset() { Shutdown(); StateChanged = null; initial = new(FriendAccess.Unknown, 0, 0, 0, FriendInvalidation.None, FriendCode.Success, null); }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
         internal static void Capture() { FriendThread.Capture(); }
         internal static void Initialize() {
@@ -35,12 +37,17 @@ namespace RiseOn.Friend {
             };
             session = new FriendSession(adapter, async generation => {
                 var result = await AuthSdk.ValidateSessionAsync(generation);
-                return result.Succeeded ? null : new FriendError(result.Error.Code is AuthCode.StaleSession ? FriendCode.StaleSession : FriendCode.NotSignedIn, "ValidateSession", AuthSdk.State.Platform, result.Error.Message, result.Error.VendorDomain, result.Error.VendorCode);
+                if (result.IsSuccess) return null;
+                var code = result.Code is AuthCode.StaleSession ? FriendCode.StaleSession : FriendCode.NotSignedIn;
+                return Result<FriendCode>.Failure(code, FriendFailure.Error(code, "ValidateSession", result.Error.Message, result.Error.VendorDomain, result.Error.VendorCode));
             }, Application.isEditor ? editorClock : null);
-            auth = AuthSdk.ObserveState(session.SetAuth);
-            foreach (var observer in observers.ToArray()) observer.Attach(session);
+            var created = session;
+            auth = state => { if (ReferenceEquals(session, created)) created.SetAuth(state); };
+            AuthSdk.StateChanged += auth; auth(AuthSdk.State);
             var owner = new GameObject("RiseOn Friend"); UnityEngine.Object.DontDestroyOnLoad(owner); host = owner.AddComponent<FriendHost>();
             if (Application.isEditor) editorStarted?.Invoke();
+            // Observing delivers the current state, so subscribers that came before Boot get it now.
+            if (ReferenceEquals(session, created)) created.Observe(state => Raise(created, state));
 
             static IFriendPlatform Unsupported() { UnityEngine.Debug.LogError("RiseOn Friend: this platform is unsupported; only Android and iOS have native friends."); return new UnsupportedPlatform(); }
             static IFriendPlatform CreateIOS() {
@@ -51,39 +58,43 @@ namespace RiseOn.Friend {
                 return value ?? throw new PlatformNotSupportedException("The iOS adapter is not compiled.");
             }
         }
-        public static IDisposable ObserveState(Action<FriendState> callback) {
-            return FriendThread.Call<IDisposable>(() => { var observer = new Subscription(callback); observers.Add(observer); if (session == null) observer.Deliver(initial); else observer.Attach(session); return observer; });
+        public static UniTask<Result<FriendPage, FriendCode>> LoadFriendsAsync(int count, FriendCursor next = null, bool forceReload = false, CancellationToken token = default) {
+            return Run(() => session.Load(count, next, forceReload).AsTask(), token, "LoadFriends");
         }
-        public static Task<FriendResult<FriendPage>> LoadFriendsAsync(int count, FriendCursor next = null, bool forceReload = false, CancellationToken token = default) {
-            return Run(() => session.Load(count, next, forceReload), token, "LoadFriends");
+        public static UniTask<Result<FriendState, FriendCode>> RequestFriendsAccessAsync(CancellationToken token = default) { return Run(() => PlannedLeave.During(session.RequestAccess().AsTask()), token, "RequestFriendsAccess"); }
+        public static UniTask<Result<FriendPresentation, FriendCode>> ShowAddFriendAsync(AuthPlayer target = null, CancellationToken token = default) { return Run(() => PlannedLeave.During(session.Show(target).AsTask()), token, "ShowAddFriend"); }
+        private static async UniTask<Result<T, FriendCode>> Run<T>(Func<Task<Result<T, FriendCode>>> action, CancellationToken token, string operation) {
+            await UniTask.SwitchToMainThread(token);
+            if (session == null) {
+                BootResult outcome;
+                try { outcome = await boot.WhenReady(token); }
+                catch (InvalidOperationException error) { return FriendFailure.Of<T>(FriendCode.NotStarted, operation, error.Message, exception: error); }
+                if (session == null) {
+                    var code = outcome.Outcome switch { BootOutcome.NotApplicable => FriendCode.Unsupported, BootOutcome.Failed => FriendCode.Configuration, _ => FriendCode.NotStarted };
+                    var reason = outcome.Failure?.Message ?? outcome.Reason ?? outcome.Outcome.ToString();
+                    return FriendFailure.Of<T>(code, operation, "Friend did not start (" + reason + "). Check the Friend step in the boot profile and BootstrapSdk.Report.");
+                }
+            }
+            return await FriendThread.Wait(action(), token);
         }
-        public static Task<FriendResult<FriendState>> RequestFriendsAccessAsync(CancellationToken token = default) { return Run(() => PlannedLeave.During(session.RequestAccess()), token, "RequestFriendsAccess"); }
-        public static Task<FriendResult<FriendPresentation>> ShowAddFriendAsync(AuthPlayer target = null, CancellationToken token = default) { return Run(() => PlannedLeave.During(session.Show(target)), token, "ShowAddFriend"); }
-        private static Task<FriendResult<T>> Run<T>(Func<Task<FriendResult<T>>> action, CancellationToken token, string operation) {
-            return FriendThread.Run(() => token.IsCancellationRequested ? Task.FromResult(new FriendResult<T>(new FriendError(FriendCode.Canceled, operation, AuthSdk.State.Platform))) : session == null
-                ? Task.FromResult(new FriendResult<T>(new FriendError(FriendCode.NotStarted, operation, AuthSdk.State.Platform, "Run FriendSdk.Boot first.")))
-                : FriendThread.Wait(action(), token, AuthSdk.State.Platform, operation));
+        private static void Raise(FriendSession source, FriendState state) {
+            // Version 0 is the blank state a new session starts with, not a change.
+            if (state.Version == 0 || StateChanged is not { } handlers) return;
+            foreach (Action<FriendState> handler in handlers.GetInvocationList()) {
+                if (!ReferenceEquals(session, source)) return;
+                try { handler(state); } catch (Exception error) { UnityEngine.Debug.LogException(error); }
+            }
         }
-        internal static void PhotoError(long generation, FriendError error) { session?.PhotoError(generation, error); }
-        internal static void Resume() { if (session != null) _ = session.Resume(); }
+        internal static void PhotoError(long generation, FriendCode code, ResultError error) { session?.PhotoError(generation, code, error); }
+        internal static void Resume() { if (session != null) session.Resume().Forget(); }
         internal static void Shutdown() {
             if (Application.isEditor) editorStopped?.Invoke();
-            auth?.Dispose(); auth = null; session?.Dispose(); session = null;
-            foreach (var observer in observers.ToArray()) observer.Dispose(); observers.Clear();
+            if (auth != null) AuthSdk.StateChanged -= auth;
+            auth = null; session?.Dispose(); session = null;
             var owner = host; host = null;
             if (owner != null) { if (Application.isPlaying) UnityEngine.Object.Destroy(owner.gameObject); else UnityEngine.Object.DestroyImmediate(owner.gameObject); }
         }
         internal static void Destroyed(FriendHost owner) { if (host == owner) Shutdown(); }
-        private sealed class Subscription : IDisposable {
-            private readonly Action<FriendState> callback;
-            private IDisposable attached;
-            private FriendState delivered;
-            private bool disposed;
-            internal Subscription(Action<FriendState> callback) { this.callback = callback ?? throw new ArgumentNullException(nameof(callback)); }
-            internal void Attach(FriendSession owner) { attached = owner.Observe(Deliver); }
-            internal void Deliver(FriendState state) { if (disposed || ReferenceEquals(state, delivered)) return; delivered = state; try { callback(state); } catch (Exception error) { UnityEngine.Debug.LogException(error); } }
-            public void Dispose() { FriendThread.Post(() => { disposed = true; attached?.Dispose(); observers.Remove(this); }); }
-        }
     }
     internal sealed class FriendHost : MonoBehaviour {
         private void OnApplicationPause(bool paused) { if (!paused) FriendSdk.Resume(); }

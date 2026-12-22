@@ -1,6 +1,7 @@
 ﻿using System;
-using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using RiseOn.Auth;
+using RiseOn.Core;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -10,22 +11,22 @@ namespace RiseOn.Friend {
         public int access, presentation;
         public bool more, fresh;
         public NativePlayer[] players;
-        internal FriendError Error(string operation, AuthPlatform platform) {
-            if (string.IsNullOrEmpty(code) || code is "Success") return null;
-            return new(Enum.TryParse<FriendCode>(code, out var value) ? value : FriendCode.Unavailable, operation, platform, message, domain, nativeCode);
+        internal Result<T, FriendCode> To<T>(string operation, Func<NativeReply, T> value) {
+            if (string.IsNullOrEmpty(code) || code is "Success") return Result<T, FriendCode>.Success(value(this), FriendCode.Success);
+            return FriendFailure.Of<T>(Enum.TryParse<FriendCode>(code, out var parsed) ? parsed : FriendCode.Unavailable, operation, message, domain, nativeCode);
         }
         internal static NativeReply Parse(string json) { return JsonUtility.FromJson<NativeReply>(json) ?? throw new InvalidOperationException("The native friends bridge returned no result."); }
     }
     [Serializable] internal sealed class NativePlayer { public string id, name, photo; }
     internal static class FriendPhoto {
-        internal static async Task<RiseOn.Auth.AuthResult<AuthPhoto>> Download(string url) {
-            if (string.IsNullOrEmpty(url)) return RiseOn.Auth.AuthResult<AuthPhoto>.Success(null);
+        internal static async UniTask<Result<AuthPhoto, AuthCode>> Download(string url) {
+            if (string.IsNullOrEmpty(url)) return Result<AuthPhoto, AuthCode>.Success(null, AuthCode.Success);
             using var request = UnityWebRequestTexture.GetTexture(url);
-            var operation = request.SendWebRequest(); var completed = new TaskCompletionSource<bool>();
+            var operation = request.SendWebRequest(); var completed = new UniTaskCompletionSource<bool>();
             operation.completed += _ => completed.TrySetResult(true); if (operation.isDone) completed.TrySetResult(true); await completed.Task;
-            if (request.result is not UnityWebRequest.Result.Success) return RiseOn.Auth.AuthResult<AuthPhoto>.Failure(new(AuthCode.PhotoFailed, "LoadPhoto", AuthPlatform.Android, request.error, "UnityWebRequest", request.responseCode.ToString()));
+            if (request.result is not UnityWebRequest.Result.Success) return Result<AuthPhoto, AuthCode>.Failure(AuthCode.PhotoFailed, new("LoadPhoto", string.IsNullOrWhiteSpace(request.error) ? "The friend photo download failed." : request.error, "UnityWebRequest", request.responseCode.ToString()));
             var texture = DownloadHandlerTexture.GetContent(request);
-            try { return RiseOn.Auth.AuthResult<AuthPhoto>.Success(texture == null ? null : new AuthPhoto(texture.EncodeToPNG())); }
+            try { return Result<AuthPhoto, AuthCode>.Success(texture == null ? null : new AuthPhoto(texture.EncodeToPNG()), AuthCode.Success); }
             finally { if (texture != null) UnityEngine.Object.Destroy(texture); }
         }
     }

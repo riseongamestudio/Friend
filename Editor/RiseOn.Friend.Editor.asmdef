@@ -2,6 +2,8 @@
   "name": "RiseOn.Friend.Editor",
   "rootNamespace": "RiseOn.Friend.Editor",
   "references": [
+    "UniTask",
+    "RiseOn.Core",
     "RiseOn.Bootstrap.Editor",
     "RiseOn.Friend",
     "RiseOn.Auth",

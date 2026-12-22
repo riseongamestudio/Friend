@@ -1,14 +1,15 @@
 ﻿using System;
-using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using RiseOn.Auth;
+using RiseOn.Core;
 
 namespace RiseOn.Friend {
     internal interface IFriendPlatform : IDisposable {
         AuthPlatform Platform { get; }
-        Task<FriendResult<FriendAccess>> CheckAccess(bool resume = false);
-        Task<FriendResult<FriendAccess>> RequestAccess();
-        Task<FriendResult<NativePage>> Load(int count, bool first, bool force);
-        Task<FriendResult<FriendPresentation>> Show(AuthPlayer target);
+        UniTask<Result<FriendAccess, FriendCode>> CheckAccess(bool resume = false);
+        UniTask<Result<FriendAccess, FriendCode>> RequestAccess();
+        UniTask<Result<NativePage, FriendCode>> Load(int count, bool first, bool force);
+        UniTask<Result<FriendPresentation, FriendCode>> Show(AuthPlayer target);
         void Invalidate();
     }
     internal sealed class NativePage {
@@ -19,14 +20,14 @@ namespace RiseOn.Friend {
     internal sealed class FriendRecord {
         internal string id;
         internal string name;
-        internal Func<Task<RiseOn.Auth.AuthResult<AuthPhoto>>> photo;
+        internal Func<UniTask<Result<AuthPhoto, AuthCode>>> photo;
     }
     internal sealed class UnsupportedPlatform : IFriendPlatform {
         public AuthPlatform Platform => AuthPlatform.Unsupported;
-        public Task<FriendResult<FriendAccess>> CheckAccess(bool resume = false) { return Task.FromResult(new FriendResult<FriendAccess>(FriendAccess.Unsupported)); }
-        public Task<FriendResult<FriendAccess>> RequestAccess() { return Task.FromResult(new FriendResult<FriendAccess>(new FriendError(FriendCode.Unsupported, "RequestAccess", Platform))); }
-        public Task<FriendResult<NativePage>> Load(int count, bool first, bool force) { return Task.FromResult(new FriendResult<NativePage>(new FriendError(FriendCode.Unsupported, "Load", Platform))); }
-        public Task<FriendResult<FriendPresentation>> Show(AuthPlayer target) { return Task.FromResult(new FriendResult<FriendPresentation>(new FriendError(FriendCode.Unsupported, "ShowAddFriend", Platform))); }
+        public UniTask<Result<FriendAccess, FriendCode>> CheckAccess(bool resume = false) { return UniTask.FromResult(Result<FriendAccess, FriendCode>.Success(FriendAccess.Unsupported, FriendCode.Success)); }
+        public UniTask<Result<FriendAccess, FriendCode>> RequestAccess() { return UniTask.FromResult(FriendFailure.Of<FriendAccess>(FriendCode.Unsupported, "RequestAccess")); }
+        public UniTask<Result<NativePage, FriendCode>> Load(int count, bool first, bool force) { return UniTask.FromResult(FriendFailure.Of<NativePage>(FriendCode.Unsupported, "Load")); }
+        public UniTask<Result<FriendPresentation, FriendCode>> Show(AuthPlayer target) { return UniTask.FromResult(FriendFailure.Of<FriendPresentation>(FriendCode.Unsupported, "ShowAddFriend")); }
         public void Invalidate() { }
         public void Dispose() { }
     }

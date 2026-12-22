@@ -5,6 +5,10 @@ Integrators and maintainers follow [Keep a Changelog](https://keepachangelog.com
 ## [Unreleased]
 
 - **Breaking:** needs RiseOn.Bootstrap 7, whose boot steps return `UniTask`.
+- **Breaking:** `FriendResult<T>` and `FriendError` -> `RiseOn.Core.Result<T, FriendCode>` and `ResultError` (`Succeeded` -> `IsSuccess`, `Error.Code` -> `Code`); `FriendState.Error` is a `ResultError` next to `FriendState.Code`.
+- **Breaking:** awaitable calls return `UniTask`, and canceling the token throws `OperationCanceledException`.
+- **Breaking:** `FriendSdk.ObserveState(callback)` -> the `FriendSdk.StateChanged` event; read `FriendSdk.State` after subscribing. Subscribers stay across Shutdown.
+- `FriendSdk.IsReady` is new, and calls made before Boot wait for it.
 - No App Open ad follows the friend access and add-friend screens.
 - Use singular Friend type names throughout the API, editor, analyzer and native bridge.
 - The menu opens Friend directly, without a "Settings" child.

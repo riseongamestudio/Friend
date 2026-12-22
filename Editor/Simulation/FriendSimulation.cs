@@ -1,6 +1,7 @@
 ﻿using System;
-using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using RiseOn.Auth;
+using RiseOn.Core;
 using UnityEditor;
 
 namespace RiseOn.Friend.Editor {
@@ -24,34 +25,34 @@ namespace RiseOn.Friend.Editor {
         private int offset, pendingCount;
         private bool pendingFirst;
         private bool granted;
-        private TaskCompletionSource<FriendResult<NativePage>> pending;
+        private UniTaskCompletionSource<Result<NativePage, FriendCode>> pending;
         public AuthPlatform Platform => platform;
         internal SimulationPlatform(AuthPlatform platform) { this.platform = platform; }
         private FriendScenario Scenario => FriendSimulationSettings.instance.scenario;
-        public Task<FriendResult<FriendAccess>> CheckAccess(bool resume = false) {
+        public UniTask<Result<FriendAccess, FriendCode>> CheckAccess(bool resume = false) {
             var access = Scenario switch { FriendScenario.ConsentRequired when !granted => FriendAccess.ConsentRequired, FriendScenario.Denied or FriendScenario.Revoked => FriendAccess.Denied, FriendScenario.Restricted => FriendAccess.Restricted, FriendScenario.OldOS => FriendAccess.Unsupported, _ => FriendAccess.Granted };
-            if (Scenario is FriendScenario.RefreshError && resume) return Task.FromResult(new FriendResult<FriendAccess>(new FriendError(FriendCode.Unavailable, "CheckAccess", platform, vendorDomain: "Simulation.Network", vendorCode: "Offline")));
-            return Task.FromResult(new FriendResult<FriendAccess>(access));
+            if (Scenario is FriendScenario.RefreshError && resume) return UniTask.FromResult(FriendFailure.Of<FriendAccess>(FriendCode.Unavailable, "CheckAccess", "Simulation: offline.", "Simulation.Network", "Offline"));
+            return UniTask.FromResult(Result<FriendAccess, FriendCode>.Success(access, FriendCode.Success));
         }
-        public async Task<FriendResult<FriendAccess>> RequestAccess() { if (Scenario is FriendScenario.ConsentRequired) granted = true; return await CheckAccess(); }
-        public Task<FriendResult<NativePage>> Load(int count, bool first, bool force) {
+        public async UniTask<Result<FriendAccess, FriendCode>> RequestAccess() { if (Scenario is FriendScenario.ConsentRequired) granted = true; return await CheckAccess(); }
+        public UniTask<Result<NativePage, FriendCode>> Load(int count, bool first, bool force) {
             if (Scenario is FriendScenario.Pending) { pendingCount = count; pendingFirst = first; pending = new(); return pending.Task; }
-            if (Scenario is FriendScenario.RefreshError or FriendScenario.Expired) return Task.FromResult(new FriendResult<NativePage>(new FriendError(FriendCode.Unavailable, "LoadFriends", platform, vendorDomain: "Simulation.Network", vendorCode: "Offline")));
-            return Task.FromResult(Page(count, first));
+            if (Scenario is FriendScenario.RefreshError or FriendScenario.Expired) return UniTask.FromResult(FriendFailure.Of<NativePage>(FriendCode.Unavailable, "LoadFriends", "Simulation: offline.", "Simulation.Network", "Offline"));
+            return UniTask.FromResult(Page(count, first));
         }
-        private FriendResult<NativePage> Page(int count, bool first) {
+        private Result<NativePage, FriendCode> Page(int count, bool first) {
             if (first) offset = 0;
             var total = Scenario is FriendScenario.Empty ? 0 : 5;
             var take = Math.Min(count, total - offset); var rows = new FriendRecord[take];
-            for (var i = 0; i < take; i++) { var index = offset++; var photoFailed = Scenario is FriendScenario.PhotoError; rows[i] = new FriendRecord { id = "simulation-friend-" + index, name = Scenario is FriendScenario.HiddenName ? null : "Simulated friend " + (index + 1), photo = () => Task.FromResult(photoFailed ? RiseOn.Auth.AuthResult<AuthPhoto>.Failure(new(AuthCode.PhotoFailed, "LoadPhoto", platform, "Simulated photo failure", "Simulation.Photo")) : RiseOn.Auth.AuthResult<AuthPhoto>.Success(null)) }; }
-            return new(new NativePage { players = rows, more = offset < total, fresh = true });
+            for (var i = 0; i < take; i++) { var index = offset++; var photoFailed = Scenario is FriendScenario.PhotoError; rows[i] = new FriendRecord { id = "simulation-friend-" + index, name = Scenario is FriendScenario.HiddenName ? null : "Simulated friend " + (index + 1), photo = () => UniTask.FromResult(photoFailed ? Result<AuthPhoto, AuthCode>.Failure(AuthCode.PhotoFailed, new("LoadPhoto", "Simulated photo failure", "Simulation.Photo")) : Result<AuthPhoto, AuthCode>.Success(null, AuthCode.Success)) }; }
+            return Result<NativePage, FriendCode>.Success(new NativePage { players = rows, more = offset < total, fresh = true }, FriendCode.Success);
         }
         internal void Complete() { var completion = pending; pending = null; completion?.TrySetResult(Page(pendingCount, pendingFirst)); }
-        public Task<FriendResult<FriendPresentation>> Show(AuthPlayer target) {
+        public UniTask<Result<FriendPresentation, FriendCode>> Show(AuthPlayer target) {
             var error = Scenario switch { FriendScenario.OldOS => FriendCode.Unsupported, FriendScenario.MessagesError => FriendCode.Unavailable, _ => FriendCode.Success };
-            return Task.FromResult(error is FriendCode.Success ? new FriendResult<FriendPresentation>(platform is AuthPlatform.IOS ? FriendPresentation.Presented : FriendPresentation.Closed) : new FriendResult<FriendPresentation>(new FriendError(error, "ShowAddFriend", platform, vendorDomain: "Simulation.NativeUI")));
+            return UniTask.FromResult(error is FriendCode.Success ? Result<FriendPresentation, FriendCode>.Success(platform is AuthPlatform.IOS ? FriendPresentation.Presented : FriendPresentation.Closed, FriendCode.Success) : FriendFailure.Of<FriendPresentation>(error, "ShowAddFriend", vendorDomain: "Simulation.NativeUI"));
         }
         public void Invalidate() { offset = 0; }
-        public void Dispose() { pending?.TrySetResult(new FriendResult<NativePage>(new FriendError(FriendCode.StaleSession, "LoadFriends", platform))); pending = null; }
+        public void Dispose() { pending?.TrySetResult(FriendFailure.Of<NativePage>(FriendCode.StaleSession, "LoadFriends")); pending = null; }
     }
 }

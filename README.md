@@ -21,7 +21,35 @@ The package uses RiseOn Auth, Bootstrap, Debug, and Core.
 The package exposes a platform-neutral friends session and native adapters for Google Play Games and Apple Game Center. The game owns presentation and storage of friend rows.
 
 ## Quick start
-Boot Auth before Friend, await the Friend boot step, then call the session APIs from the main thread. Read `FriendSdk.State` as a `FriendState` and inspect `FriendAccess` before requesting the list. Check the `FriendResult<T>` returned by `FriendSdk.LoadFriendsAsync` and handle `FriendError.Code` explicitly. Clear cached rows and photos when `InvalidationVersion` changes.
+Include `AuthSdk.Boot` and `FriendSdk.Boot` in the boot plan. A call made before Boot finishes waits for it; if Boot fails or the platform is unsupported it returns that code.
+
+```csharp
+var page = await FriendSdk.LoadFriendsAsync(20, token: token);
+if (page.IsSuccess) Show(page.Value);
+else if (page.Code is FriendCode.ConsentRequired) await FriendSdk.RequestFriendsAccessAsync(token);
+else Debug.Log($"{page.Code}: {page.Error.Message}");
+```
+
+Every call returns a `RiseOn.Core.Result<T, FriendCode>`: reading `Value` of a failed result throws. Canceling the token throws `OperationCanceledException`; a player closing a platform screen is a result code.
+
+`FriendSdk.State` can be read at any time and `FriendSdk.IsReady` is true after Boot. `FriendSdk.StateChanged` raises later changes on the main thread; read `State` after subscribing. Clear cached rows and photos when `InvalidationVersion` changes.
+
+## Errors
+
+| Code | Meaning | What to do |
+|---|---|---|
+| Success | The call worked | Read `Value` |
+| NotStarted | Friend Boot did not start | Add Friend to the boot plan and check `BootstrapSdk.Report` |
+| NotSignedIn | No signed-in player | Call `AuthSdk.ConnectAsync` |
+| ConsentRequired | Friends access is not granted | Call `RequestFriendsAccessAsync` from a button |
+| Denied / Restricted | The player or account refuses friends access | Hide the friend list |
+| Unsupported | The platform cannot do this | Hide the feature |
+| InvalidArgument / InvalidPlayer | An argument is wrong | Fix the call; see `Error.Message` |
+| StaleSession / StaleCursor | The account or list changed | Load the first page again |
+| Busy | The same kind of request is running | Wait for it |
+| Canceled | The player or platform canceled | Offer the action again |
+| Configuration | Setup is missing or wrong | Fix Project Settings > RiseOn > Friend |
+| Unavailable / PhotoFailed | The platform could not answer | Retry later or show a placeholder |
 
 ## Components
 - `RiseOn.Friend` runtime API and friend state.

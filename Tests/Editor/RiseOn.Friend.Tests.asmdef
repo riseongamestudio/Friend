@@ -2,6 +2,8 @@
   "name": "RiseOn.Friend.Tests",
   "rootNamespace": "RiseOn.Friend.Tests",
   "references": [
+    "UniTask",
+    "RiseOn.Core",
     "RiseOn.Friend",
     "RiseOn.Friend.Editor",
     "RiseOn.Core.Editor",

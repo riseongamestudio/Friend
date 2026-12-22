@@ -2,6 +2,8 @@
   "name": "RiseOn.Friend.Debug",
   "rootNamespace": "RiseOn.Friend.Debug",
   "references": [
+    "UniTask",
+    "RiseOn.Core",
     "RiseOn.Friend",
     "RiseOn.Auth",
     "RiseOn.Debug.Tools"

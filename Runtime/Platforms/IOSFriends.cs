@@ -2,55 +2,61 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using System.Threading.Tasks;
 using AOT;
+using Cysharp.Threading.Tasks;
 using RiseOn.Auth;
+using RiseOn.Core;
 
 namespace RiseOn.Friend {
     internal sealed class IOSFriends : IFriendPlatform {
         private delegate void Completed(long id, string json);
         private static readonly Completed callback = Complete;
-        private static readonly Dictionary<long, (IOSFriends owner, TaskCompletionSource<NativeReply> completion)> pending = new();
+        private static readonly Dictionary<long, (IOSFriends owner, UniTaskCompletionSource<NativeReply> completion)> pending = new();
         private static long serial;
         private bool disposed;
         [DllImport("__Internal")] private static extern void RiseOnFriends_Call(long id, string operation, string target, Completed completed);
         public AuthPlatform Platform => AuthPlatform.IOS;
-        private Task<NativeReply> Call(string operation, string target = null) {
-            if (disposed) return Task.FromResult(new NativeReply { code = "StaleSession" });
-            var id = ++serial; var completion = new TaskCompletionSource<NativeReply>(); pending.Add(id, (this, completion));
+        private UniTask<NativeReply> Call(string operation, string target = null) {
+            if (disposed) return UniTask.FromResult(new NativeReply { code = "StaleSession" });
+            var id = ++serial; var completion = new UniTaskCompletionSource<NativeReply>(); pending.Add(id, (this, completion));
             try { RiseOnFriends_Call(id, operation, target, callback); }
-            catch (Exception error) { pending.Remove(id); completion.SetException(error); }
+            catch (Exception error) { pending.Remove(id); completion.TrySetException(error); }
             return completion.Task;
         }
         [MonoPInvokeCallback(typeof(Completed))] private static void Complete(long id, string json) {
             FriendThread.Post(() => { if (!pending.Remove(id, out var item)) return; var completion = item.completion; try { completion.TrySetResult(NativeReply.Parse(json)); } catch (Exception error) { completion.TrySetException(error); } });
         }
-        public async Task<FriendResult<FriendAccess>> CheckAccess(bool resume = false) {
-            var reply = await Call("check"); var error = reply.Error("CheckAccess", Platform); return error == null ? new((FriendAccess)reply.access) : new(error);
+        public async UniTask<Result<FriendAccess, FriendCode>> CheckAccess(bool resume = false) {
+            return (await Call("check")).To("CheckAccess", reply => (FriendAccess)reply.access);
         }
-        public async Task<FriendResult<FriendAccess>> RequestAccess() {
-            var reply = await Call("request"); var error = reply.Error("RequestFriendsAccess", Platform); return error == null ? new((FriendAccess)reply.access) : new(error);
+        public async UniTask<Result<FriendAccess, FriendCode>> RequestAccess() {
+            return (await Call("request")).To("RequestFriendsAccess", reply => (FriendAccess)reply.access);
         }
-        public async Task<FriendResult<NativePage>> Load(int count, bool first, bool force) {
-            var reply = await Call("load"); var error = reply.Error("LoadFriends", Platform); if (error != null) return new(error);
-            var rows = new FriendRecord[reply.players?.Length ?? 0];
-            for (var i = 0; i < rows.Length; i++) {
-                var row = reply.players[i]; var id = row.id;
-                rows[i] = new FriendRecord { id = id, name = row.name, photo = () => Photo(this, id) };
-            }
-            return new(new NativePage { players = rows, fresh = true });
+        public async UniTask<Result<NativePage, FriendCode>> Load(int count, bool first, bool force) {
+            return (await Call("load")).To("LoadFriends", Page);
 
-            static async Task<RiseOn.Auth.AuthResult<AuthPhoto>> Photo(IOSFriends context, string id) {
+            NativePage Page(NativeReply reply) {
+                var rows = new FriendRecord[reply.players?.Length ?? 0];
+                for (var i = 0; i < rows.Length; i++) {
+                    var row = reply.players[i]; var id = row.id;
+                    rows[i] = new FriendRecord { id = id, name = row.name, photo = () => Photo(this, id) };
+                }
+                return new NativePage { players = rows, fresh = true };
+            }
+
+            static async UniTask<Result<AuthPhoto, AuthCode>> Photo(IOSFriends context, string id) {
                 var generation = AuthSdk.State.Generation;
-                var reply = await context.Call("photo", id); var error = reply.Error("LoadPhoto", AuthPlatform.IOS);
-                if (error != null) FriendSdk.PhotoError(generation, error);
-                return error == null ? RiseOn.Auth.AuthResult<AuthPhoto>.Success(string.IsNullOrEmpty(reply.photo) ? null : new AuthPhoto(Convert.FromBase64String(reply.photo)))
-                    : RiseOn.Auth.AuthResult<AuthPhoto>.Failure(new(AuthCode.PhotoFailed, "LoadPhoto", AuthPlatform.IOS, error.Message, error.VendorDomain, error.VendorCode));
+                var reply = (await context.Call("photo", id)).To("LoadPhoto", value => value.photo);
+                if (!reply.IsSuccess) {
+                    FriendSdk.PhotoError(generation, reply.Code, reply.Error);
+                    return Result<AuthPhoto, AuthCode>.Failure(AuthCode.PhotoFailed, new("LoadPhoto", reply.Error.Message, reply.Error.VendorDomain, reply.Error.VendorCode));
+                }
+                return Result<AuthPhoto, AuthCode>.Success(string.IsNullOrEmpty(reply.Value) ? null : new AuthPhoto(Convert.FromBase64String(reply.Value)), AuthCode.Success);
             }
         }
 
-        public async Task<FriendResult<FriendPresentation>> Show(AuthPlayer target) {
-            var reply = await Call("show"); var error = reply.Error("ShowAddFriend", Platform); return error == null ? new((FriendPresentation)reply.presentation) : new(error);
+        public async UniTask<Result<FriendPresentation, FriendCode>> Show(AuthPlayer target) {
+            return (await Call("show")).To("ShowAddFriend", reply => (FriendPresentation)reply.presentation);
         }
         public void Invalidate() { }
         public void Dispose() {
