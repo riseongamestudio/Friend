@@ -10,14 +10,14 @@ namespace RiseOn.Friend {
         public int access, presentation;
         public bool more, fresh;
         public NativePlayer[] players;
-        internal FriendsError Error(string operation, AuthPlatform platform) {
+        internal FriendError Error(string operation, AuthPlatform platform) {
             if (string.IsNullOrEmpty(code) || code is "Success") return null;
-            return new(Enum.TryParse<FriendsCode>(code, out var value) ? value : FriendsCode.Unavailable, operation, platform, message, domain, nativeCode);
+            return new(Enum.TryParse<FriendCode>(code, out var value) ? value : FriendCode.Unavailable, operation, platform, message, domain, nativeCode);
         }
         internal static NativeReply Parse(string json) { return JsonUtility.FromJson<NativeReply>(json) ?? throw new InvalidOperationException("The native friends bridge returned no result."); }
     }
     [Serializable] internal sealed class NativePlayer { public string id, name, photo; }
-    internal static class FriendsPhoto {
+    internal static class FriendPhoto {
         internal static async Task<RiseOn.Auth.AuthResult<AuthPhoto>> Download(string url) {
             if (string.IsNullOrEmpty(url)) return RiseOn.Auth.AuthResult<AuthPhoto>.Success(null);
             using var request = UnityWebRequestTexture.GetTexture(url);

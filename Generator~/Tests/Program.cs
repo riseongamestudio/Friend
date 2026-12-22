@@ -16,7 +16,7 @@ internal static class Program {
                 var compilation = CSharpCompilation.Create(name, new[] { CSharpSyntaxTree.ParseText(code) }, new[] { system }, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
                 using var output = new MemoryStream(); var result = compilation.Emit(output); if (!result.Success) throw new Exception(string.Join(";", result.Diagnostics)); return MetadataReference.CreateFromImage(output.ToArray());
             }
-            var friends = Compile("RiseOn.Friend", "public class FriendsReference {}");
+            var friends = Compile("RiseOn.Friend", "public class FriendReference {}");
             var google = Compile("Google.Play.Games", "namespace GooglePlayGames { public class PlayGamesPlatform { public static void LoadFriends() {} public static void AskForLoadFriendsResolution() {} public static void ShowPlayerSearchUI() {} public static void ReportScore() {} } public class PlayGamesLocalUser { public void LoadFriends() {} public object friends => null; } }");
             var apple = Compile("Apple.GameKit", "namespace Apple.GameKit { public class GKLocalPlayer { public static void LoadFriends() {} public static void PresentFriendRequestCreator() {} } }");
             var android = Compile("UnityEngine.AndroidJNIModule", "namespace UnityEngine { public class AndroidJavaObject { public T Call<T>(string name) => default(T); } namespace SocialPlatforms { public interface ILocalUser { void LoadFriends(); object friends { get; } } } }");
@@ -24,7 +24,7 @@ internal static class Program {
                 var refs = new[] { system, google, apple, android }; if (referenced) refs = refs.Append(friends).ToArray();
                 var compilation = CSharpCompilation.Create(name, new[] { CSharpSyntaxTree.ParseText(body) }, refs, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
                 var errors = compilation.GetDiagnostics().Where(value => value.Severity is DiagnosticSeverity.Error).ToArray(); if (errors.Length > 0) throw new Exception(string.Join(";", errors.Select(value => value.ToString())));
-                var diagnostics = compilation.WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(new FriendsAnalyzer())).GetAnalyzerDiagnosticsAsync().GetAwaiter().GetResult();
+                var diagnostics = compilation.WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(new FriendAnalyzer())).GetAnalyzerDiagnosticsAsync().GetAwaiter().GetResult();
                 if (diagnostics.Length != expected) throw new Exception($"{name}: expected {expected}, got {diagnostics.Length}: {string.Join(";", diagnostics)}"); checks++;
             }
             const string load = "class Game { void Run() { GooglePlayGames.PlayGamesPlatform.LoadFriends(); } }";

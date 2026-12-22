@@ -12,13 +12,13 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /** Copies cumulative PGS buffers before releasing them. No native token leaves this bridge. */
-public final class FriendsBridge {
+public final class FriendBridge {
     public interface Callback { void complete(String json); }
     private final Activity activity;
     private int seen, lastCount;
     private volatile long epoch;
     private volatile boolean disposed;
-    public FriendsBridge(Activity activity) { this.activity = activity; }
+    public FriendBridge(Activity activity) { this.activity = activity; }
     public void invalidate() { ++epoch; seen = 0; }
     public void dispose() { disposed = true; invalidate(); }
     public void check(boolean resume, Callback callback) {

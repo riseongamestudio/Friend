@@ -16,14 +16,14 @@ namespace RiseOn.Friend.Editor {
         public string Id => "friend";
         public string DisplayName => "RiseOn Friend";
         public IEnumerable<IssueDescriptor> Collect(IssueCollectContext context) {
-            FriendsSettings settings;
+            FriendSettings settings;
             try { settings = FriendSetupBackend.Find(); }
             catch (System.InvalidOperationException) {
                 return new[] { new IssueDescriptor("friend/settings/invalid", "friend.settings-invalid", IssueSeverity.Error, true, "all", "Friend settings are ambiguous or not project-owned. Review the local settings asset.") };
             }
             if (settings && !string.IsNullOrWhiteSpace(settings.appliedReason)) return System.Array.Empty<IssueDescriptor>();
             return new[] { new IssueDescriptor("friend/reason/missing", "friend.reason-missing", context.Target == BuildTarget.iOS ? IssueSeverity.Error : IssueSeverity.Info,
-                context.Target == BuildTarget.iOS, "ios", "Use " + FriendsActions.ApplyReason + " with a game-specific reason before building iOS.") };
+                context.Target == BuildTarget.iOS, "ios", "Use " + FriendActions.ApplyReason + " with a game-specific reason before building iOS.") };
         }
     }
 }

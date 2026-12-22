@@ -15,10 +15,10 @@ namespace RiseOn.Friend.Editor {
             var settings = Find(); var path = settings ? AssetDatabase.GetAssetPath(settings) : SettingsPath;
             return LocalAuthoringFiles.State(new[] { SettingsPath, path }, EditorApplication.isPlayingOrWillChangePlaymode + "\n" + (settings ? EditorJsonUtility.ToJson(settings) + ":" + EditorUtility.IsDirty(settings) : "absent"));
         }
-        internal static FriendsSettings Find() {
-            var paths = AssetFindUtility.Paths("t:FriendsSettings").Distinct().ToArray();
+        internal static FriendSettings Find() {
+            var paths = AssetFindUtility.Paths("t:FriendSettings").Distinct().ToArray();
             if (paths.Length > 1) throw new InvalidOperationException("Keep one project-owned Friend settings asset.");
-            var settings = FriendsSettings.Load();
+            var settings = FriendSettings.Load();
             if (paths.Length == 0 && !settings) return null;
             if (paths.Length != 1 || !settings || AssetDatabase.GetAssetPath(settings) != paths[0] || !paths[0].StartsWith("Assets/", StringComparison.Ordinal)
                 || !paths[0].Contains("/Resources/") || Path.GetFileName(paths[0]) != "RiseOnFriendsSettings.asset" || !File.Exists(paths[0]) || !File.Exists(paths[0] + ".meta"))
@@ -29,7 +29,7 @@ namespace RiseOn.Friend.Editor {
             if (id is not (FriendSetupAction.Create or FriendSetupAction.Validate or FriendSetupAction.PreviewCatalog or FriendSetupAction.ApplyCatalog)) throw new InvalidOperationException("Unknown Friend authoring action.");
             var settings = Find();
             if (id == FriendSetupAction.Validate) {
-                if (!settings || string.IsNullOrWhiteSpace(settings.appliedReason)) throw new InvalidOperationException("Use " + FriendsActions.ApplyReason + " with a game-specific reason before validating it.");
+                if (!settings || string.IsNullOrWhiteSpace(settings.appliedReason)) throw new InvalidOperationException("Use " + FriendActions.ApplyReason + " with a game-specific reason before validating it.");
                 return new List<FileChange>();
             }
             ValidateReason(reason);
@@ -47,12 +47,12 @@ namespace RiseOn.Friend.Editor {
             var path = settings ? AssetDatabase.GetAssetPath(settings) : SettingsPath;
             LocalAuthoringFiles.RequirePath(path, !settings);
             if (settings && settings.appliedReason == reason && !EditorUtility.IsDirty(settings)) return;
-            FriendsSettingsProvider.Apply(reason);
+            FriendSettingsProvider.Apply(reason);
             settings = Find() ?? throw new IOException("The Friend settings were not created.");
             EditorUtility.SetDirty(settings); AssetDatabase.SaveAssetIfDirty(settings);
         }
         internal static void ValidateReason(string reason) {
-            try { FriendsValidation.ValidateReason(reason); }
+            try { FriendValidation.ValidateReason(reason); }
             catch (UnityEditor.Build.BuildFailedException) { throw new InvalidOperationException("A nonempty game-specific Friend access reason is required."); }
         }
         public List<FileChange> Readback(List<FileChange> changes) => LocalAuthoringFiles.Readback(changes);

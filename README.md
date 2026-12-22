@@ -21,7 +21,7 @@ The package uses RiseOn Auth, Bootstrap, Debug, and Core.
 The package exposes a platform-neutral friends session and native adapters for Google Play Games and Apple Game Center. The game owns presentation and storage of friend rows.
 
 ## Quick start
-Boot Auth before Friend, await the Friend boot step, then call the session APIs from the main thread. Handle `Unsupported`, consent, cancellation, and account invalidation explicitly.
+Boot Auth before Friend, await the Friend boot step, then call the session APIs from the main thread. Read `FriendSdk.State` as a `FriendState` and inspect `FriendAccess` before requesting the list. Check the `FriendResult<T>` returned by `FriendSdk.LoadFriendsAsync` and handle `FriendError.Code` explicitly. Clear cached rows and photos when `InvalidationVersion` changes.
 
 ## Components
 - `RiseOn.Friend` runtime API and friend state.

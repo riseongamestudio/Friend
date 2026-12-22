@@ -30,7 +30,7 @@ namespace RiseOn.Friend {
         }
         /// <summary>Validate the friend lease after Auth completes. Canceling a waiter leaves the native request running.</summary>
         public Task<RiseOn.Auth.AuthResult<AuthPhoto>> LoadPhotoAsync(CancellationToken token = default) {
-            return FriendsThread.Run(() => Load(this, token));
+            return FriendThread.Run(() => Load(this, token));
 
             static async Task<RiseOn.Auth.AuthResult<AuthPhoto>> Load(FriendPlayer owner, CancellationToken token) {
                 if (token.IsCancellationRequested) return RiseOn.Auth.AuthResult<AuthPhoto>.Failure(new(AuthCode.Canceled, "LoadPhoto", owner.Platform, "The waiter was canceled."));

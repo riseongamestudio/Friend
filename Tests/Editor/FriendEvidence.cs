@@ -6,8 +6,8 @@ using UnityEditor.Build.Player;
 using UnityEngine;
 
 namespace RiseOn.Friend.Tests {
-    internal static class FriendsEvidence {
-        internal static string Output => Environment.GetCommandLineArgs().SkipWhile(value => value != "-friendsOutput").Skip(1).FirstOrDefault() ?? "Library/FriendsEvidence";
+    internal static class FriendEvidence {
+        internal static string Output => Environment.GetCommandLineArgs().SkipWhile(value => value != "-friendsOutput").Skip(1).FirstOrDefault() ?? "Library/FriendEvidence";
         public static void Compile() {
             try {
                 Directory.CreateDirectory(Output);

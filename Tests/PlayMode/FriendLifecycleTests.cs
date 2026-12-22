@@ -6,13 +6,13 @@ using UnityEngine.UIElements;
 using UnityEngine.TestTools;
 
 namespace RiseOn.Friend.PlayTests {
-    internal sealed class FriendsLifecycleTests {
+    internal sealed class FriendLifecycleTests {
         [UnityTest] public IEnumerator BootAndEditorPaginationUseAuthGeneration() {
             FriendSdk.Shutdown();
             var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None); while (!auth.IsCompleted) yield return null;
             Assert.That((AuthSdk.State.Status is AuthStatus.SignedIn), Is.True); Assert.That(AuthSdk.State.Status, Is.EqualTo(AuthStatus.SignedIn));
             FriendSdk.Initialize(); Assert.That(FriendSdk.State.Generation, Is.EqualTo(AuthSdk.State.Generation));
-            Assert.That(FriendSdk.State.Access, Is.EqualTo(FriendsAccess.Unknown));
+            Assert.That(FriendSdk.State.Access, Is.EqualTo(FriendAccess.Unknown));
             var first = FriendSdk.LoadFriendsAsync(2); while (!first.IsCompleted) yield return null;
             Assert.That(first.Result.Succeeded, Is.True); Assert.That(first.Result.Value.Next, Is.Not.Null);
             var next = FriendSdk.LoadFriendsAsync(2, first.Result.Value.Next); while (!next.IsCompleted) yield return null;

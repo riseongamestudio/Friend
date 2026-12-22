@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace RiseOn.Friend.Generator {
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
-    public sealed class FriendsAnalyzer : DiagnosticAnalyzer {
+    public sealed class FriendAnalyzer : DiagnosticAnalyzer {
         private static readonly DiagnosticDescriptor rule = new("ROFR001", "Use RiseOn Friend", "Use {0} instead of {1}", "RiseOn.Friend", DiagnosticSeverity.Warning, true);
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(rule);
         public override void Initialize(AnalysisContext context) {

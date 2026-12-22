@@ -6,15 +6,15 @@ using UnityEditor;
 using UnityEngine;
 
 namespace RiseOn.Friend.Tests {
-    internal sealed class FriendsSettingsCapture : EditorWindow {
-        private FriendsSettingsProvider provider;
-        private static FriendsSettingsCapture window;
+    internal sealed class FriendSettingsCapture : EditorWindow {
+        private FriendSettingsProvider provider;
+        private static FriendSettingsCapture window;
         private static double next;
         private static int index;
         private static readonly int[] widths = { 300, 360 };
         public static void Run() {
             try {
-                Directory.CreateDirectory(FriendsEvidence.Output); window = CreateInstance<FriendsSettingsCapture>(); window.provider = new FriendsSettingsProvider(); window.titleContent = new GUIContent("Friend settings evidence");
+                Directory.CreateDirectory(FriendEvidence.Output); window = CreateInstance<FriendSettingsCapture>(); window.provider = new FriendSettingsProvider(); window.titleContent = new GUIContent("Friend settings evidence");
                 window.position = new Rect(-20000, -20000, widths[0], 1400); window.ShowUtility(); window.Repaint(); next = EditorApplication.timeSinceStartup + 3; index = 0; EditorApplication.update += Tick;
             } catch (Exception error) { UnityEngine.Debug.LogException(error); EditorApplication.Exit(1); }
         }
@@ -33,7 +33,7 @@ namespace RiseOn.Friend.Tests {
                     view.GetMethod("GrabPixels", flags).Invoke(parent, new object[] { target, new Rect(0, 0, width, height) }); RenderTexture.active = target;
                     texture.ReadPixels(new Rect(0, 0, width, height), 0, 0); texture.Apply();
                     var pixels = texture.GetPixels32(); var flipped = new Color32[pixels.Length]; for (var row = 0; row < height; row++) Array.Copy(pixels, row * width, flipped, (height - row - 1) * width, width);
-                    texture.SetPixels32(flipped); texture.Apply(); File.WriteAllBytes(Path.Combine(FriendsEvidence.Output, "settings-" + widths[index] + ".png"), texture.EncodeToPNG());
+                    texture.SetPixels32(flipped); texture.Apply(); File.WriteAllBytes(Path.Combine(FriendEvidence.Output, "settings-" + widths[index] + ".png"), texture.EncodeToPNG());
                 } finally { RenderTexture.active = old; RenderTexture.ReleaseTemporary(target); DestroyImmediate(texture); }
                 index++;
                 if (index == widths.Length) { EditorApplication.update -= Tick; window.provider.OnDeactivate(); window.Close(); EditorApplication.Exit(0); return; }

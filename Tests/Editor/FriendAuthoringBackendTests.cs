@@ -17,7 +17,7 @@ namespace RiseOn.Friend.Tests {
             var file = new FileGuard(path);
             var exported = Path.Combine(Path.GetTempPath(), "friend-export-" + Guid.NewGuid().ToString("N") + ".plist");
             File.WriteAllText(exported, "export owned by the game");
-            var priorExport = FriendsValidation.Export; SessionState.SetString("RiseOn.Friend.Export", exported);
+            var priorExport = FriendValidation.Export; SessionState.SetString("RiseOn.Friend.Export", exported);
             try {
                 var reason = "Bạn bè 友達 " + Guid.NewGuid().ToString("N");
                 var input = ActionInput.Serialize(new FriendReasonInput { reason = reason });
@@ -35,7 +35,7 @@ namespace RiseOn.Friend.Tests {
             } finally {
                 SessionState.SetString("RiseOn.Friend.Export", priorExport); File.Delete(exported);
                 try { file.Dispose(); }
-                finally { if (original) { AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate); var restored = AssetDatabase.LoadAssetAtPath<FriendsSettings>(path); EditorJsonUtility.FromJsonOverwrite(before, restored); EditorUtility.ClearDirty(restored); } }
+                finally { if (original) { AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate); var restored = AssetDatabase.LoadAssetAtPath<FriendSettings>(path); EditorJsonUtility.FromJsonOverwrite(before, restored); EditorUtility.ClearDirty(restored); } }
             }
         }
     }

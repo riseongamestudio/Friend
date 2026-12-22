@@ -6,7 +6,7 @@ using RiseOn.Debug;
 using UnityEngine.UIElements;
 
 namespace RiseOn.Friend {
-    internal static partial class FriendsCommands {
+    internal static partial class FriendCommands {
         [DebugElement("Manage platform friends")]
         private static VisualElement Friends() {
             var root = new VisualElement(); var state = new Label(); state.style.whiteSpace = WhiteSpace.Normal; root.Add(state);
@@ -26,7 +26,7 @@ namespace RiseOn.Friend {
             Add(root, "Show add friend", async () => { var result = await FriendSdk.ShowAddFriendAsync(useTarget.value ? target : null); output.text = result.Succeeded ? result.Value.ToString() : result.Error.ToString(); });
             return root;
 
-            static void Page(FriendsResult<FriendPage> result, Label output, ref FriendCursor next, ref AuthPlayer target) {
+            static void Page(FriendResult<FriendPage> result, Label output, ref FriendCursor next, ref AuthPlayer target) {
                 if (!result.Succeeded) { output.text = result.Error.ToString(); return; }
                 next = result.Value.Next; target = result.Value.Players.Count > 0 ? result.Value.Players[0].Identity : null;
                 output.text = $"{result.Value.Players.Count} players; next={next != null}";

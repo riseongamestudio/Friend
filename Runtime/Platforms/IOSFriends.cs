@@ -7,7 +7,7 @@ using AOT;
 using RiseOn.Auth;
 
 namespace RiseOn.Friend {
-    internal sealed class IOSFriends : IFriendsPlatform {
+    internal sealed class IOSFriends : IFriendPlatform {
         private delegate void Completed(long id, string json);
         private static readonly Completed callback = Complete;
         private static readonly Dictionary<long, (IOSFriends owner, TaskCompletionSource<NativeReply> completion)> pending = new();
@@ -23,15 +23,15 @@ namespace RiseOn.Friend {
             return completion.Task;
         }
         [MonoPInvokeCallback(typeof(Completed))] private static void Complete(long id, string json) {
-            FriendsThread.Post(() => { if (!pending.Remove(id, out var item)) return; var completion = item.completion; try { completion.TrySetResult(NativeReply.Parse(json)); } catch (Exception error) { completion.TrySetException(error); } });
+            FriendThread.Post(() => { if (!pending.Remove(id, out var item)) return; var completion = item.completion; try { completion.TrySetResult(NativeReply.Parse(json)); } catch (Exception error) { completion.TrySetException(error); } });
         }
-        public async Task<FriendsResult<FriendsAccess>> CheckAccess(bool resume = false) {
-            var reply = await Call("check"); var error = reply.Error("CheckAccess", Platform); return error == null ? new((FriendsAccess)reply.access) : new(error);
+        public async Task<FriendResult<FriendAccess>> CheckAccess(bool resume = false) {
+            var reply = await Call("check"); var error = reply.Error("CheckAccess", Platform); return error == null ? new((FriendAccess)reply.access) : new(error);
         }
-        public async Task<FriendsResult<FriendsAccess>> RequestAccess() {
-            var reply = await Call("request"); var error = reply.Error("RequestFriendsAccess", Platform); return error == null ? new((FriendsAccess)reply.access) : new(error);
+        public async Task<FriendResult<FriendAccess>> RequestAccess() {
+            var reply = await Call("request"); var error = reply.Error("RequestFriendsAccess", Platform); return error == null ? new((FriendAccess)reply.access) : new(error);
         }
-        public async Task<FriendsResult<NativePage>> Load(int count, bool first, bool force) {
+        public async Task<FriendResult<NativePage>> Load(int count, bool first, bool force) {
             var reply = await Call("load"); var error = reply.Error("LoadFriends", Platform); if (error != null) return new(error);
             var rows = new FriendRecord[reply.players?.Length ?? 0];
             for (var i = 0; i < rows.Length; i++) {
@@ -49,7 +49,7 @@ namespace RiseOn.Friend {
             }
         }
 
-        public async Task<FriendsResult<FriendPresentation>> Show(AuthPlayer target) {
+        public async Task<FriendResult<FriendPresentation>> Show(AuthPlayer target) {
             var reply = await Call("show"); var error = reply.Error("ShowAddFriend", Platform); return error == null ? new((FriendPresentation)reply.presentation) : new(error);
         }
         public void Invalidate() { }

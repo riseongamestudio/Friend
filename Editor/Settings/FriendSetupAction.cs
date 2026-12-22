@@ -25,7 +25,7 @@ namespace RiseOn.Friend.Editor {
                 headless = true,
                 requiresRequestId = id is Create or ApplyCatalog,
                 requiresRecompile = false,
-                description = id == Create ? "Create Friend access-reason settings without replacing an existing asset" : id == Validate ? "Validate the applied Friend access reason without writing" : id == PreviewCatalog ? FriendsActions.PreviewReason + ": inspect the explicit access reason without writing" : FriendsActions.ApplyReason + ": save the explicit reason through the official editor writer",
+                description = id == Create ? "Create Friend access-reason settings without replacing an existing asset" : id == Validate ? "Validate the applied Friend access reason without writing" : id == PreviewCatalog ? FriendActions.PreviewReason + ": inspect the explicit access reason without writing" : FriendActions.ApplyReason + ": save the explicit reason through the official editor writer",
                 sideEffects = id == Create ? "Creates access-reason settings and Unity metadata; never accesses accounts or prompts consent" : id is Validate or PreviewCatalog ? "None" : "Writes the project-owned access-reason asset; never edits an exported plist or accesses accounts, consent or a device"
             };
         }

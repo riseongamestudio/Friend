@@ -6,7 +6,7 @@ using RiseOn.Auth;
 using UnityEngine.TestTools;
 
 namespace RiseOn.Friend.PlayTests {
-    internal sealed class FriendsPhotoCompletionTests {
+    internal sealed class FriendPhotoCompletionTests {
         [UnityTest] public IEnumerator RevocationAfterPhotoCompletionButBeforeAuthValidationMustDropBytes() { return Check(Change.Revoke); }
         [UnityTest] public IEnumerator ReloadAfterPhotoCompletionButBeforeAuthValidationMustDropBytes() { return Check(Change.Reload); }
         [UnityTest] public IEnumerator ShutdownAfterPhotoCompletionButBeforeAuthValidationMustDropBytes() { return Check(Change.Shutdown); }
@@ -21,7 +21,7 @@ namespace RiseOn.Friend.PlayTests {
             if (change is Change.Expire) Assert.That(AuthSdk.State.Platform, Is.EqualTo(AuthPlatform.Android), "The expiry contract applies to Android friend data.");
             var now = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
             var native = new PhotoPlatform();
-            using var session = new FriendsSession(native, _ => Task.FromResult<FriendsError>(null), () => now);
+            using var session = new FriendSession(native, _ => Task.FromResult<FriendError>(null), () => now);
             var generation = AuthSdk.State.Generation;
             session.SetAuth(AuthStatus.SignedIn, AuthSdk.State.Platform, generation);
             var page = session.Load(1, null, true);
@@ -36,7 +36,7 @@ namespace RiseOn.Friend.PlayTests {
             var before = session.State.InvalidationVersion;
             switch (change) {
                 case Change.Revoke:
-                    session.PhotoError(generation, new FriendsError(FriendsCode.Denied, "LoadPhoto", AuthSdk.State.Platform));
+                    session.PhotoError(generation, new FriendError(FriendCode.Denied, "LoadPhoto", AuthSdk.State.Platform));
                     break;
                 case Change.Reload:
                     var reload = session.Load(1, null, true);
@@ -54,7 +54,7 @@ namespace RiseOn.Friend.PlayTests {
             Assert.That(AuthSdk.State.Generation, Is.EqualTo(generation), "Friend invalidation must not imitate an Auth account switch.");
             while (!photo.IsCompleted) yield return null;
             Assert.That(AuthSdk.State.Generation, Is.EqualTo(generation));
-            if (change is Change.Revoke) Assert.That(session.State.Access, Is.EqualTo(FriendsAccess.Denied));
+            if (change is Change.Revoke) Assert.That(session.State.Access, Is.EqualTo(FriendAccess.Denied));
             if (change is Change.None) {
                 Assert.That(photo.Result.Succeeded, Is.True);
                 Assert.That(photo.Result.Value.Png.ToArray(), Is.EqualTo(bytes));
@@ -75,7 +75,7 @@ namespace RiseOn.Friend.PlayTests {
             var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None); while (!auth.IsCompleted) yield return null;
             Assert.That((AuthSdk.State.Status is AuthStatus.SignedIn), Is.True);
             var native = new PhotoPlatform { noLoader = true };
-            using var session = new FriendsSession(native, _ => Task.FromResult<FriendsError>(null));
+            using var session = new FriendSession(native, _ => Task.FromResult<FriendError>(null));
             session.SetAuth(AuthStatus.SignedIn, AuthSdk.State.Platform, AuthSdk.State.Generation);
             var page = session.Load(1, null, true); while (!page.IsCompleted) yield return null;
             var player = page.Result.Value.Players[0];
@@ -95,7 +95,7 @@ namespace RiseOn.Friend.PlayTests {
             var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None); while (!auth.IsCompleted) yield return null;
             Assert.That((AuthSdk.State.Status is AuthStatus.SignedIn), Is.True);
             var native = new PhotoPlatform();
-            using var session = new FriendsSession(native, _ => Task.FromResult<FriendsError>(null));
+            using var session = new FriendSession(native, _ => Task.FromResult<FriendError>(null));
             session.SetAuth(AuthStatus.SignedIn, AuthSdk.State.Platform, AuthSdk.State.Generation);
             var page = session.Load(1, null, true); while (!page.IsCompleted) yield return null;
             using var canceled = new System.Threading.CancellationTokenSource();
@@ -113,7 +113,7 @@ namespace RiseOn.Friend.PlayTests {
             var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None); while (!auth.IsCompleted) yield return null;
             Assert.That((AuthSdk.State.Status is AuthStatus.SignedIn), Is.True);
             var native = new PhotoPlatform();
-            using var session = new FriendsSession(native, _ => Task.FromResult<FriendsError>(null));
+            using var session = new FriendSession(native, _ => Task.FromResult<FriendError>(null));
             session.SetAuth(AuthStatus.SignedIn, AuthSdk.State.Platform, AuthSdk.State.Generation);
             var page = session.Load(1, null, true); while (!page.IsCompleted) yield return null;
             using var canceled = new System.Threading.CancellationTokenSource(); canceled.Cancel();
@@ -126,7 +126,7 @@ namespace RiseOn.Friend.PlayTests {
             Assert.That((AuthSdk.State.Status is AuthStatus.SignedIn), Is.True);
             var thread = Environment.CurrentManagedThreadId;
             var native = new PhotoPlatform(); var clockThread = thread;
-            using var session = new FriendsSession(native, _ => Task.FromResult<FriendsError>(null), () => { clockThread = Environment.CurrentManagedThreadId; return DateTime.UtcNow; });
+            using var session = new FriendSession(native, _ => Task.FromResult<FriendError>(null), () => { clockThread = Environment.CurrentManagedThreadId; return DateTime.UtcNow; });
             session.SetAuth(AuthStatus.SignedIn, AuthSdk.State.Platform, AuthSdk.State.Generation);
             var page = session.Load(1, null, true); while (!page.IsCompleted) yield return null;
             var player = page.Result.Value.Players[0];
@@ -142,7 +142,7 @@ namespace RiseOn.Friend.PlayTests {
             Assert.That((AuthSdk.State.Status is AuthStatus.SignedIn), Is.True);
             var now = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
             var native = new PhotoPlatform();
-            using var session = new FriendsSession(native, _ => Task.FromResult<FriendsError>(null), () => now);
+            using var session = new FriendSession(native, _ => Task.FromResult<FriendError>(null), () => now);
             session.SetAuth(AuthStatus.SignedIn, AuthSdk.State.Platform, AuthSdk.State.Generation);
             var page = session.Load(1, null, true); while (!page.IsCompleted) yield return null;
             now = now.AddDays(30);
@@ -156,7 +156,7 @@ namespace RiseOn.Friend.PlayTests {
             var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None); while (!auth.IsCompleted) yield return null;
             Assert.That((AuthSdk.State.Status is AuthStatus.SignedIn), Is.True);
             var native = new PhotoPlatform();
-            using var session = new FriendsSession(native, _ => Task.FromResult<FriendsError>(null));
+            using var session = new FriendSession(native, _ => Task.FromResult<FriendError>(null));
             session.SetAuth(AuthStatus.SignedIn, AuthSdk.State.Platform, AuthSdk.State.Generation);
             var first = session.Load(1, null, true); while (!first.IsCompleted) yield return null;
             var next = session.Load(1, null, true); while (!next.IsCompleted) yield return null;
@@ -179,7 +179,7 @@ namespace RiseOn.Friend.PlayTests {
                     TestContext.WriteLine(label);
                     var now = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
                     var native = new PhotoPlatform();
-                    using var session = new FriendsSession(native, _ => Task.FromResult<FriendsError>(null), () => now);
+                    using var session = new FriendSession(native, _ => Task.FromResult<FriendError>(null), () => now);
                     var generation = AuthSdk.State.Generation;
                     session.SetAuth(AuthStatus.SignedIn, AuthSdk.State.Platform, generation);
                     var page = session.Load(1, null, true); while (!page.IsCompleted) yield return null;
@@ -216,11 +216,11 @@ namespace RiseOn.Friend.PlayTests {
             }
             Assert.That(cases, Is.EqualTo(30));
 
-            static Task Invalidate(FriendsSession session, Change change, long generation) {
+            static Task Invalidate(FriendSession session, Change change, long generation) {
                 switch (change) {
-                    case Change.Revoke: session.PhotoError(generation, new(FriendsCode.Denied, "LoadPhoto", AuthSdk.State.Platform)); break;
-                    case Change.Restricted: session.PhotoError(generation, new(FriendsCode.Restricted, "LoadPhoto", AuthSdk.State.Platform)); break;
-                    case Change.Consent: session.PhotoError(generation, new(FriendsCode.ConsentRequired, "LoadPhoto", AuthSdk.State.Platform)); break;
+                    case Change.Revoke: session.PhotoError(generation, new(FriendCode.Denied, "LoadPhoto", AuthSdk.State.Platform)); break;
+                    case Change.Restricted: session.PhotoError(generation, new(FriendCode.Restricted, "LoadPhoto", AuthSdk.State.Platform)); break;
+                    case Change.Consent: session.PhotoError(generation, new(FriendCode.ConsentRequired, "LoadPhoto", AuthSdk.State.Platform)); break;
                     case Change.Reload: return session.Load(1, null, true);
                     case Change.Request: return session.RequestAccess();
                     case Change.Resume: return session.Resume();
@@ -231,18 +231,18 @@ namespace RiseOn.Friend.PlayTests {
                 return Task.CompletedTask;
             }
         }
-        private sealed class PhotoPlatform : IFriendsPlatform {
+        private sealed class PhotoPlatform : IFriendPlatform {
             internal bool started, noLoader;
             internal AuthPlayer target;
             internal int loadThread;
             internal readonly TaskCompletionSource<RiseOn.Auth.AuthResult<AuthPhoto>> pending = new();
             public AuthPlatform Platform => AuthSdk.State.Platform;
-            public Task<FriendsResult<FriendsAccess>> CheckAccess(bool resume = false) { return Task.FromResult(new FriendsResult<FriendsAccess>(FriendsAccess.Granted)); }
-            public Task<FriendsResult<FriendsAccess>> RequestAccess() { return CheckAccess(); }
-            public Task<FriendsResult<NativePage>> Load(int count, bool first, bool force) {
-                return Task.FromResult(new FriendsResult<NativePage>(new NativePage { fresh = true, players = new[] { new FriendRecord { id = "simulation-photo-completion", photo = noLoader ? null : () => { loadThread = Environment.CurrentManagedThreadId; started = true; return pending.Task; } } } }));
+            public Task<FriendResult<FriendAccess>> CheckAccess(bool resume = false) { return Task.FromResult(new FriendResult<FriendAccess>(FriendAccess.Granted)); }
+            public Task<FriendResult<FriendAccess>> RequestAccess() { return CheckAccess(); }
+            public Task<FriendResult<NativePage>> Load(int count, bool first, bool force) {
+                return Task.FromResult(new FriendResult<NativePage>(new NativePage { fresh = true, players = new[] { new FriendRecord { id = "simulation-photo-completion", photo = noLoader ? null : () => { loadThread = Environment.CurrentManagedThreadId; started = true; return pending.Task; } } } }));
             }
-            public Task<FriendsResult<FriendPresentation>> Show(AuthPlayer target) { this.target = target; return Task.FromResult(new FriendsResult<FriendPresentation>(FriendPresentation.Presented)); }
+            public Task<FriendResult<FriendPresentation>> Show(AuthPlayer target) { this.target = target; return Task.FromResult(new FriendResult<FriendPresentation>(FriendPresentation.Presented)); }
             public void Invalidate() { }
             public void Dispose() { }
         }
