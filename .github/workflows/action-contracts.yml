@@ -14,13 +14,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: riseongamestudio/Auth
-          ref: 83e08d6c8b298d0e0a62e1a2ea496a44d817b511
+          ref: ac89d408ff61874ab07269717a8ab7fde80c9efd
           path: .contract-auth
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: riseongamestudio/Leaderboard
-          ref: 32bf52e1bc71b51f185b5cc6e4d4cb0fc3aec267
+          ref: 9e474f02f841b6f38d9f17148018f823ce388f3e
           path: .contract-leaderboard
           persist-credentials: false
       - shell: pwsh
