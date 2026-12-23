@@ -2,6 +2,10 @@
 
 Integrators and maintainers follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [6.0.0] - 2026-12-23
+
+- **Breaking:** needs RiseOn.Bootstrap 9. What happens when the step fails is now chosen in the step's own settings on the Bootstrap page. The default is to continue, as before.
+
 ## [5.0.0] - 2026-12-23
 
 - **Breaking:** needs RiseOn.Bootstrap 7, whose boot steps return `UniTask`.
