@@ -36,6 +36,13 @@ static int Access(GKFriendsAuthorizationStatus status) API_AVAILABLE(ios(14.5)) 
     }
     return 0;
 }
+// iOS presents only from the screen on top, so walk up past any popup that is already open.
+static UIViewController *TopController(void) {
+    UIViewController *top = UnityGetGLViewController();
+    while (top.presentedViewController != nil && !top.presentedViewController.isBeingDismissed) top = top.presentedViewController;
+    return top;
+}
+
 extern "C" void RiseOnFriends_Call(int64_t request, const char *operation, const char *target, RiseOnFriendsCompleted callback) {
     NSString *op = [NSString stringWithUTF8String:operation]; NSString *playerId = target ? [NSString stringWithUTF8String:target] : nil;
     dispatch_async(dispatch_get_main_queue(), ^{
@@ -43,7 +50,7 @@ extern "C" void RiseOnFriends_Call(int64_t request, const char *operation, const
         if (!local.isAuthenticated) { Failure(request, callback, @"NotSignedIn", nil); return; }
         if ([op isEqualToString:@"show"]) {
             if (@available(iOS 15.0, *)) {
-                UIViewController *controller = UnityGetGLViewController();
+                UIViewController *controller = TopController();
                 if (!controller || controller.presentedViewController || local.isPresentingFriendRequestViewController) { Failure(request, callback, @"Busy", nil); return; }
                 NSError *error = nil; BOOL presented = [local presentFriendRequestCreatorFromViewController:controller error:&error];
                 if (error) Failure(request, callback, ErrorCode(error), error);

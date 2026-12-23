@@ -2,6 +2,10 @@
 
 Integrators and maintainers follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [6.0.1] - 2026-12-23
+
+- Fixed: on iOS, Game Center's friend request screen answered `Busy` while another native popup was open. It now opens on top of it.
+
 ## [6.0.0] - 2026-12-23
 
 - **Breaking:** needs RiseOn.Bootstrap 9. What happens when the step fails is now chosen in the step's own settings on the Bootstrap page. The default is to continue, as before.
