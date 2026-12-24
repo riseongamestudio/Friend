@@ -61,8 +61,10 @@ namespace RiseOn.Friend {
         public static UniTask<Result<FriendPage, FriendCode>> LoadFriendsAsync(int count, FriendCursor next = null, bool forceReload = false, CancellationToken token = default) {
             return Run(() => session.Load(count, next, forceReload).AsTask(), token, "LoadFriends");
         }
-        public static UniTask<Result<FriendState, FriendCode>> RequestFriendsAccessAsync(CancellationToken token = default) { return Run(() => PlannedLeave.During(session.RequestAccess().AsTask()), token, "RequestFriendsAccess"); }
-        public static UniTask<Result<FriendPresentation, FriendCode>> ShowAddFriendAsync(AuthPlayer target = null, CancellationToken token = default) { return Run(() => PlannedLeave.During(session.Show(target).AsTask()), token, "ShowAddFriend"); }
+        public static UniTask<Result<FriendState, FriendCode>> RequestFriendsAccessAsync(CancellationToken token = default) { return Run(() => OverGame(() => session.RequestAccess().AsTask()), token, "RequestFriendsAccess"); }
+        public static UniTask<Result<FriendPresentation, FriendCode>> ShowAddFriendAsync(AuthPlayer target = null, CancellationToken token = default) { return Run(() => OverGame(() => session.Show(target).AsTask()), token, "ShowAddFriend"); }
+        // The mark stays until the screen closed, also when the caller stops waiting.
+        private static async Task<T> OverGame<T>(Func<Task<T>> open) { using var leave = PlannedLeave.Begin(); return await open(); }
         private static async UniTask<Result<T, FriendCode>> Run<T>(Func<Task<Result<T, FriendCode>>> action, CancellationToken token, string operation) {
             await UniTask.SwitchToMainThread(token);
             if (session == null) {

@@ -2,6 +2,10 @@
 
 Integrators and maintainers follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [6.0.2] - 2026-12-24
+
+- Fixed: the player's way back from a Game Center or Play Games screen could count as a new visit and show an App Open ad. The pack now marks the screen before it opens.
+
 ## [6.0.1] - 2026-12-23
 
 - Fixed: on iOS, Game Center's friend request screen answered `Busy` while another native popup was open. It now opens on top of it.
