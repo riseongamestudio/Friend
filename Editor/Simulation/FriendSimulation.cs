@@ -12,7 +12,7 @@ namespace RiseOn.Friend.Editor {
             Undo.undoRedoPerformed += SaveUndo;
         }
         internal static void Install() {
-            FriendSdk.editorPlatform = () => Current = new SimulationPlatform(FriendSimulationSettings.instance.platform);
+            FriendSdk.editorPlatform = () => Current = new SimulationPlatform(AuthSdk.State.Platform);
             FriendSdk.editorClock = () => DateTime.UtcNow.AddDays(FriendSimulationSettings.instance.scenario is FriendScenario.Expired ? 30 : 0);
             FriendSdk.editorStarted = FriendSimulationOverlay.Show; FriendSdk.editorStopped = FriendSimulationOverlay.Stop;
         }

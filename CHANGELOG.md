@@ -2,6 +2,10 @@
 
 Integrators and maintainers follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [6.0.4] - 2026-12-24
+
+- Fixed: the Editor simulation could be iOS while Auth's was Android. It now is what Auth's simulated device is, and its own Platform choice is gone.
+
 ## [6.0.3] - 2026-12-24
 
 - Fixed: a game with RiseOn.Core 9 could get an older Auth pack that does not compile with it. This version needs RiseOn.Auth 8.0.0.

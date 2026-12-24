@@ -66,11 +66,10 @@ namespace RiseOn.Friend.Editor {
                 using (var section = Section.Foldout("Friend.Simulation", "Editor simulation", "Fixtures use the current AuthSdk simulation session.")) {
                     if (section.Open) {
                         var fixture = FriendSimulationSettings.instance;
-                        ChoiceFieldUtility.Value(new GUIContent("Platform"), new[] { ("Android", AuthPlatform.Android), ("iOS", AuthPlatform.IOS) }, fixture.platform, value => Change(fixture, () => fixture.platform = value));
                         ChoiceFieldUtility.Enum(new GUIContent("Scenario"), fixture.scenario, value => Change(fixture, () => fixture.scenario = value));
                         EditorGUI.BeginChangeCheck(); var count = EditorGUILayout.IntField(new GUIContent("Page count", "Overlay actions only; the SDK has no default page size."), fixture.count); var order = EditorGUILayout.IntField(new GUIContent("Overlay order", "Native simulation range: 30000–32767."), fixture.sortingOrder);
                         if (EditorGUI.EndChangeCheck()) Change(fixture, () => { fixture.count = Math.Max(1, count); fixture.sortingOrder = Mathf.Clamp(order, 30000, 32767); });
-                        EditorGUILayout.HelpBox("Library/RiseOn/FriendSimulation stores fixtures. Match Auth's simulation platform. Changes affect the next operation. Pending holds a callback until Complete pending is pressed.", MessageType.Info);
+                        EditorGUILayout.HelpBox("Library/RiseOn/FriendSimulation stores fixtures. The platform is that of Auth's simulated device. Changes affect the next operation. Pending holds a callback until Complete pending is pressed.", MessageType.Info);
                         if (EditorApplication.isPlaying && GUILayout.Button("Show simulation controls")) FriendSimulationOverlay.Show();
                     }
                 }
