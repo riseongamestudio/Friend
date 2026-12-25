@@ -9,7 +9,7 @@ namespace RiseOn.Friend {
     internal sealed class FriendBootStep : BootStep {
 
         public override string Name => "Friend";
-        public override BootStepSettings CreateDefaults() { var value = new BootStepSettings { Options = new BootFailureOptions() }; value.Stages.Add(new(nameof(FriendStage.Prepare), "Preparing friends")); return value; }
+        public override BootStepSettings CreateDefaults() { var value = new BootStepSettings { Options = new BootFailureOptions { Title = "Can't load your friends", Message = "Check your internet connection and try again, or play without them.", ContinueFromAttempt = 1 } }; value.Stages.Add(new(nameof(FriendStage.Prepare), "Preparing friends")); return value; }
         public override void Declare(BootDeclaration declaration) { declaration.Requires(AuthSdk.Boot); declaration.Stages<FriendStage>(); }
         public override UniTask<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
             if (token.IsCancellationRequested) return UniTask.FromResult(BootResult.Canceled("Friend boot canceled"));

@@ -2,6 +2,12 @@
 
 Integrators and maintainers follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [6.0.5] - 2026-12-25
+
+- The popup for a failed start, when chosen in the step's settings, has its own words instead of a general message.
+- Google Play Games now comes only through `com.riseon.auth`, so its version is set in one place.
+- Requires `com.riseon.auth` 11.0.0, where `AuthSdk.ConnectAsync` is now `AuthSdk.SignInAsync`.
+
 ## [6.0.4] - 2026-12-24
 
 - Fixed: the Editor simulation could be iOS while Auth's was Android. It now is what Auth's simulated device is, and its own Platform choice is gone.

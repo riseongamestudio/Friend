@@ -10,11 +10,10 @@ This package provides the Friend runtime, editor settings, native adapters, and 
 | Unity 6000.7.0f1 or newer | Unity Hub | Editor and builds |
 | [Odin Inspector](https://odininspector.com) 4.1 | By hand from the Asset Store, before this package | Editor controls; every RiseOn package requires it |
 | `com.cysharp.unitask` | Automatic, OpenUPM registry | Async API |
-| `com.riseon.auth` | Automatic, RiseOn registry | Signed-in player |
+| `com.riseon.auth` | Automatic, RiseOn registry | Signed-in player. Brings Google Play Games on Android |
 | `com.riseon.bootstrap` | Automatic, RiseOn registry | Boot steps and startup order |
 | `com.riseon.debug` | Automatic, RiseOn registry | Developer tools |
 | `com.riseon.core` | Automatic, RiseOn registry | Settings pages and shared utilities |
-| `com.google.play.games` | Automatic, OpenUPM registry | Google Play Games on Android |
 | `com.unity.modules.androidjni` | Automatic, built into Unity | Android bridge |
 | `com.unity.modules.uielements` | Automatic, built into Unity | UI Toolkit views |
 | `com.unity.modules.unitywebrequesttexture` | Automatic, built into Unity | Photo downloads |
@@ -38,7 +37,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
-    "com.riseon.friend": "6.0.4"
+    "com.riseon.friend": "6.0.5"
   }
 }
 ```
@@ -80,7 +79,7 @@ Every call returns a `RiseOn.Core.Result<T, FriendCode>`: reading `Value` of a f
 |---|---|---|
 | Success | The call worked | Read `Value` |
 | NotStarted | Friend Boot did not start | Add Friend to the boot plan and check `BootstrapSdk.Report` |
-| NotSignedIn | No signed-in player | Call `AuthSdk.ConnectAsync` |
+| NotSignedIn | No signed-in player | Call `AuthSdk.SignInAsync` |
 | ConsentRequired | Friends access is not granted | Call `RequestFriendsAccessAsync` from a button |
 | Denied / Restricted | The player or account refuses friends access | Hide the friend list |
 | Unsupported | The platform cannot do this | Hide the feature |

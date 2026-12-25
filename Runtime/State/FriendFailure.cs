@@ -12,7 +12,7 @@ namespace RiseOn.Friend {
 
             static string Describe(FriendCode code) => code switch {
                 FriendCode.NotStarted => "Friend has not started. Check the Friend step in the boot profile and BootstrapSdk.Report.",
-                FriendCode.NotSignedIn => "No player is signed in. Call AuthSdk.ConnectAsync first.",
+                FriendCode.NotSignedIn => "No player is signed in. Call AuthSdk.SignInAsync first.",
                 FriendCode.ConsentRequired => "The player has not granted friends access. Call FriendSdk.RequestFriendsAccessAsync.",
                 FriendCode.Denied => "The player denied friends access.",
                 FriendCode.Restricted => "Friends access is restricted for this account.",
