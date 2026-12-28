@@ -2,6 +2,10 @@
 
 Integrators and maintainers follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [6.0.6] - 2026-12-28
+
+- Editor only: the simulated friends moved from `Library` to `UserSettings/RiseOn`, so deleting `Library` no longer loses it. It starts over once.
+
 ## [6.0.5] - 2026-12-25
 
 - The popup for a failed start, when chosen in the step's settings, has its own words instead of a general message.

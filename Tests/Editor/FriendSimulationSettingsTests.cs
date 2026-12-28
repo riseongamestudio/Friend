@@ -7,7 +7,7 @@ using UnityEngine;
 namespace RiseOn.Friend.Tests {
     internal sealed class FriendSimulationSettingsTests {
         [Test] public void InternalFieldsPersistAndUndoWithoutChangingFixtureNames() {
-            const string path = "Library/RiseOn/FriendSimulation";
+            const string path = "UserSettings/RiseOn/FriendSimulation";
             var settings = FriendSimulationSettings.instance;
             var scenario = settings.scenario; var count = settings.count; var sortingOrder = settings.sortingOrder;
             var previous = File.Exists(path) ? File.ReadAllBytes(path) : null;

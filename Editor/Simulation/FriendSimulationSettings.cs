@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace RiseOn.Friend.Editor {
     internal enum FriendScenario { Paged, Empty, HiddenName, PhotoError, ConsentRequired, Denied, Restricted, Revoked, RefreshError, Expired, Pending, OldOS, MessagesError }
-    [FilePath("Library/RiseOn/FriendSimulation", FilePathAttribute.Location.ProjectFolder)]
+    [FilePath("UserSettings/RiseOn/FriendSimulation", FilePathAttribute.Location.ProjectFolder)]
     internal sealed class FriendSimulationSettings : ScriptableSingleton<FriendSimulationSettings> {
         [SerializeField] internal FriendScenario scenario;
         [SerializeField] internal int count = 2;
