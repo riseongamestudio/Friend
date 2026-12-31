@@ -83,7 +83,7 @@ namespace RiseOn.Friend.Editor {
             var title = Text(Look.IsIOS ? "Add Friends" : target == null ? "Add friends" : "Player profile", 20, Look.Ink, true);
             title.style.flexGrow = 1;
             title.style.flexShrink = 1;
-            var close = Button(Look.IsIOS ? "Done" : "Close", 17, Look.Accent, Color.clear, 44, 0, Close);
+            var close = Button(Look.IsIOS ? "Done" : "Close", 17, Look.IsIOS ? Look.Accent : Look.PlayGames, Color.clear, 44, 0, Close);
             Pad(close, 12, 0);
             var bar = Row(title, close);
             Pad(bar, 20, 12);
