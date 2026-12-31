@@ -67,10 +67,12 @@ namespace RiseOn.Friend.Editor {
                     if (section.Open) {
                         var fixture = FriendSimulationSettings.instance;
                         ChoiceFieldUtility.Enum(new GUIContent("Scenario"), fixture.scenario, value => Change(fixture, () => fixture.scenario = value));
-                        EditorGUI.BeginChangeCheck(); var count = EditorGUILayout.IntField(new GUIContent("Page count", "Overlay actions only; the SDK has no default page size."), fixture.count); var order = EditorGUILayout.IntField(new GUIContent("Overlay order", "Native simulation range: 30000–32767."), fixture.sortingOrder);
-                        if (EditorGUI.EndChangeCheck()) Change(fixture, () => { fixture.count = Math.Max(1, count); fixture.sortingOrder = Mathf.Clamp(order, 30000, 32767); });
                         EditorGUILayout.HelpBox("UserSettings/RiseOn/FriendSimulation stores fixtures. The platform is that of Auth's simulated device. Changes affect the next operation. Pending holds a callback until Complete pending is pressed.", MessageType.Info);
-                        if (EditorApplication.isPlaying && GUILayout.Button("Show simulation controls")) FriendSimulationOverlay.Show();
+                        if (EditorApplication.isPlaying) {
+                            if (GUILayout.Button("Reset simulated session")) FriendSimulation.Reset();
+                            if (GUILayout.Button("Complete pending")) FriendSimulation.Current?.Complete();
+                            if (GUILayout.Button("Recheck permission on resume")) FriendSdk.Resume();
+                        }
                     }
                 }
             } finally { EditorGUILayout.EndScrollView(); EditorGUIUtility.labelWidth = width; }

@@ -1,6 +1,10 @@
-﻿# Friend editor tools
+# Friend editor tools
 
 The editor settings page configures the iOS friend access reason and validates the generated plist entry. Review changes before applying them. Invalid or conflicting values remain visible and prevent the build until corrected.
 
 
 The named actions are **Preview reason changes**, **Apply access reason**, and **Discard unapplied reason**.
+
+The simulation page holds developer controls in Play mode: reset the session, complete pending callbacks, or recheck permission on resume. Debug already supplies friend loading, paging, refresh, access, and add-friend actions. Player-facing permission and friend screens use Platform stand-ins. Permission answers change the same persisted scenario as the settings page.
+
+CLI action `friend.simulation.set` accepts optional `scenario` with `operation: "Set"` by default; `Reset`, `Complete`, and `Resume` require Play mode and no scenario field. An empty input reports the scenario. Create a preview and apply through Core's mutation transaction; stale revisions fail before changing the fixture. See the [main README](../README.md).

@@ -3,7 +3,6 @@ using System.Collections;
 using NUnit.Framework;
 using RiseOn.Auth;
 using UnityEngine;
-using UnityEngine.UIElements;
 using UnityEngine.TestTools;
 
 namespace RiseOn.Friend.PlayTests {
@@ -18,10 +17,8 @@ namespace RiseOn.Friend.PlayTests {
             Assert.That(first.Result.IsSuccess, Is.True); Assert.That(first.Result.Value.Next, Is.Not.Null);
             var next = FriendSdk.LoadFriendsAsync(2, first.Result.Value.Next).AsTask(); while (!next.IsCompleted) yield return null;
             Assert.That(next.Result.IsSuccess, Is.True); Assert.That(next.Result.Value.Players[0].Id, Is.Not.EqualTo(first.Result.Value.Players[0].Id));
-            Assert.That(GameObject.Find("Social simulation dock (Editor only)")?.GetComponent<UnityEngine.UIElements.UIDocument>(), Is.Not.Null);
             FriendSdk.Shutdown(); yield return null;
             Assert.That(GameObject.Find("RiseOn Friend"), Is.Null);
-            Assert.That(GameObject.Find("Social simulation dock (Editor only)")?.GetComponent<UnityEngine.UIElements.UIDocument>().rootVisualElement.Query<UnityEngine.UIElements.Button>().ToList().Exists(button => button.text is "Friend"), Is.False);
         }
     }
 }

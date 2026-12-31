@@ -6,8 +6,6 @@ namespace RiseOn.Friend.Editor {
     [FilePath("UserSettings/RiseOn/FriendSimulation", FilePathAttribute.Location.ProjectFolder)]
     internal sealed class FriendSimulationSettings : ScriptableSingleton<FriendSimulationSettings> {
         [SerializeField] internal FriendScenario scenario;
-        [SerializeField] internal int count = 2;
-        [SerializeField] internal int sortingOrder = 30010;
         internal void Store() { Save(true); }
     }
 }

@@ -15,7 +15,6 @@ namespace RiseOn.Friend {
         private static FriendState initial = new(FriendAccess.Unknown, 0, 0, 0, FriendInvalidation.None, FriendCode.Success, null);
         private static readonly FriendBootStep boot = new();
         internal static Func<IFriendPlatform> editorPlatform;
-        internal static Action editorStarted, editorStopped;
         internal static Func<DateTime> editorClock;
         public static BootStep Boot => boot;
         public static bool IsReady => session != null;
@@ -45,7 +44,6 @@ namespace RiseOn.Friend {
             auth = state => { if (ReferenceEquals(session, created)) created.SetAuth(state); };
             AuthSdk.StateChanged += auth; auth(AuthSdk.State);
             var owner = new GameObject("RiseOn Friend"); UnityEngine.Object.DontDestroyOnLoad(owner); host = owner.AddComponent<FriendHost>();
-            if (Application.isEditor) editorStarted?.Invoke();
             // Observing delivers the current state, so subscribers that came before Boot get it now.
             if (ReferenceEquals(session, created)) created.Observe(state => Raise(created, state));
 
@@ -90,7 +88,6 @@ namespace RiseOn.Friend {
         internal static void PhotoError(long generation, FriendCode code, ResultError error) { session?.PhotoError(generation, code, error); }
         internal static void Resume() { if (session != null) session.Resume().Forget(); }
         internal static void Shutdown() {
-            if (Application.isEditor) editorStopped?.Invoke();
             if (auth != null) AuthSdk.StateChanged -= auth;
             auth = null; session?.Dispose(); session = null;
             var owner = host; host = null;

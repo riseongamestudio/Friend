@@ -9,8 +9,8 @@
     "RiseOn.Auth",
     "RiseOn.Core.Editor",
     "RiseOn.Bootstrap",
-    "LitMotion",
-    "RiseOn.Auth.Editor"
+    "RiseOn.Platform",
+    "RiseOn.Platform.Platforms.Editor"
   ],
   "includePlatforms": [
     "Editor"

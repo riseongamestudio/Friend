@@ -8,6 +8,7 @@ namespace RiseOn.Friend.Editor {
         static FriendIssueProvider() {
             Revision.RegisterContext("friend.authoring", FriendSetupBackend.AuthoringState);
             var actions = new List<ICoreAction>();
+            FriendSimulationAction.Register(actions);
             ProviderRegistry.Register<EmptyActionInput>(new FriendSetupAction(FriendSetupAction.Validate), actions);
             foreach (var id in new[] { FriendSetupAction.Create, FriendSetupAction.PreviewCatalog, FriendSetupAction.ApplyCatalog })
                 ProviderRegistry.Register<FriendReasonInput>(new FriendSetupAction(id), actions);

@@ -2,6 +2,12 @@
 
 Integrators and maintainers follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [6.1.0] - 2026-12-31
+
+- Friends permission now waits for Allow or Deny in the platform stand-in. Add-friend and profile presentations show player screens with a way back to the game; developer controls stay on the settings page or in Debug.
+- The settings page and `friend.simulation.set` can reset the session, complete a pending callback, and recheck permission on resume. The unused developer panel page count and layer settings are removed.
+- Depends on `com.riseon.auth` 12.0.0 and Platform stand-ins; the internal shared panel and its animation dependency are gone. Batch mode keeps immediate results.
+
 ## [6.0.6] - 2026-12-28
 
 - Editor only: the simulated friends moved from `Library` to `UserSettings/RiseOn`, so deleting `Library` no longer loses it. It starts over once.
@@ -86,7 +92,7 @@ Integrators and maintainers follow [Keep a Changelog](https://keepachangelog.com
 
 ## [3.0.1] - 2026-12-09
 
-- Auth 3.0.1 themes all child controls in the shared simulation dock. CI checks action-name contracts on each commit and tag.
+- CI checks action-name contracts on each commit and tag.
 
 ## [3.0.0] - 2026-12-08
 
@@ -116,7 +122,6 @@ Upgrade from 1.0.0 using the public-result renames below.
 - iOS exports preserve valid Xcode plist DTDs and every unrelated key.
 - Games use `FriendsResult<T>` instead of the old result wrapper.
 - Results use `Succeeded`, `Value`, and `Error`; native failure metadata uses `VendorDomain` and `VendorCode`. Games can import all three social namespaces without aliases.
-- The shared simulation dock supports tabs, scrolling in narrow layouts, Bring controls forward, and the pack's Overlay order.
 - Startup runs through BootStep with explicit pre-start errors. Desktop/WebGL returns Unsupported, Boot reports NotApplicable, and native SDKs are not called.
 - Dependencies were Bootstrapper 3.0.0, Debug 3.0.0, Utils 5.1.1, and Auth 2.0.0 from RiseOn.
 - Renamed FriendsError.Domain/NativeCode to VendorDomain/VendorCode. Leaving with a reason draft offers **Apply access reason** or **Discard unapplied reason**; changing the exported reason has a separate action.

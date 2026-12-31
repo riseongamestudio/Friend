@@ -19,7 +19,7 @@ This package provides the Friend runtime, editor settings, native adapters, and 
 | `com.unity.modules.unitywebrequesttexture` | Automatic, built into Unity | Photo downloads |
 | `com.unity.modules.imageconversion` | Automatic, built into Unity | Photo bytes |
 | `com.unity.modules.imgui` | Automatic, built into Unity | Editor settings pages |
-| `com.annulusgames.lit-motion` | Automatic, OpenUPM registry | Animation |
+| `com.riseon.platform` | Automatic, RiseOn registry | Player-facing Editor stand-ins |
 
 The `ODIN_INSPECTOR_4_1` scripting symbol must be defined.
 
@@ -34,10 +34,10 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
 {
   "scopedRegistries": [
     { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon"] },
-    { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
+    { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp"] }
   ],
   "dependencies": {
-    "com.riseon.friend": "6.0.6"
+    "com.riseon.friend": "6.1.0"
   }
 }
 ```
@@ -112,3 +112,12 @@ Core exposes typed local access-reason actions:
 - `friend.settings.validate` accepts `{}` and validates the currently applied local access reason.
 
 Reason text is required, nonempty and preserved exactly. Unknown/duplicate fields and coerced scalar types are rejected. An unmodified preview, current revision and Core mutation transaction outside Play mode are required for writes. Ambiguous settings, package-owned assets, occupied paths and orphan metadata fail closed. Readback verifies every written file; authoring needs no script compilation. These actions never sign in, load friends, prompt consent, contact accounts/devices, modify simulation or replace an exported Info.plist.
+
+
+### Editor simulation
+
+**Project Settings > RiseOn > Friend > Editor simulation** selects the scenario of the next operation. It stays in `UserSettings/RiseOn/FriendSimulation`. `ConsentRequired` asks the player to allow or deny access through the platform permission stand-in. The answer updates the same scenario, so the device asks once until the developer changes it. Android uses the Play Games friends question; iOS shows the applied access reason. Add-friend and profile screens have a way back to the game. Batch mode keeps immediate results.
+
+In Play mode the page offers **Reset simulated session**, **Complete pending**, and **Recheck permission on resume**. Debug's **Manage platform friends** supplies Load, Next, Refresh, Request access, and Show add friend.
+
+Core's `friend.simulation.set` accepts `{"scenario":"ConsentRequired"}` or, in Play mode, `{"operation":"Reset"}`, `{"operation":"Complete"}`, or `{"operation":"Resume"}`. Omitted fields keep their values; `{}` reports the scenario. Create a preview and apply the exact plan through Core's mutation transaction.

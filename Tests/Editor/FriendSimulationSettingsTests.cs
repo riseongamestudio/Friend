@@ -9,27 +9,25 @@ namespace RiseOn.Friend.Tests {
         [Test] public void InternalFieldsPersistAndUndoWithoutChangingFixtureNames() {
             const string path = "UserSettings/RiseOn/FriendSimulation";
             var settings = FriendSimulationSettings.instance;
-            var scenario = settings.scenario; var count = settings.count; var sortingOrder = settings.sortingOrder;
+            var scenario = settings.scenario;
             var previous = File.Exists(path) ? File.ReadAllBytes(path) : null;
             try {
-                settings.scenario = FriendScenario.Paged; settings.count = 2; settings.sortingOrder = 30000;
+                settings.scenario = FriendScenario.Paged;
                 Undo.RecordObject(settings, "Edit Friend simulation");
-                settings.scenario = FriendScenario.Restricted; settings.count = 7; settings.sortingOrder = 31000;
+                settings.scenario = FriendScenario.Restricted;
                 Undo.FlushUndoRecordObjects(); settings.Store();
                 var fixture = File.ReadAllText(path);
-                foreach (var field in new[] { "scenario:", "count:", "sortingOrder:" }) Assert.That(fixture, Does.Contain(field));
+                Assert.That(fixture, Does.Contain("scenario:"));
                 Undo.PerformUndo(); settings.Store();
                 Assert.That(settings.scenario, Is.EqualTo(FriendScenario.Paged));
-                Assert.That(settings.count, Is.EqualTo(2)); Assert.That(settings.sortingOrder, Is.EqualTo(30000));
                 Undo.ClearUndo(settings);
-                settings.scenario = FriendScenario.Restricted; settings.count = 7; settings.sortingOrder = 31000;
+                settings.scenario = FriendScenario.Restricted;
                 settings.Store(); Object.DestroyImmediate(settings);
                 settings = FriendSimulationSettings.instance;
                 Assert.That(settings.scenario, Is.EqualTo(FriendScenario.Restricted));
-                Assert.That(settings.count, Is.EqualTo(7)); Assert.That(settings.sortingOrder, Is.EqualTo(31000));
             } finally {
                 Undo.ClearUndo(settings);
-                settings.scenario = scenario; settings.count = count; settings.sortingOrder = sortingOrder;
+                settings.scenario = scenario;
                 if (previous == null) File.Delete(path); else File.WriteAllBytes(path, previous);
             }
         }
