@@ -4,6 +4,8 @@ Integrators and maintainers follow [Keep a Changelog](https://keepachangelog.com
 
 ## [6.1.0] - 2026-12-31
 
+- The Android player finder follows the captured search screen. Permissions share the iOS system alert card and the white Play Games friends sheet.
+
 - Editor: redraw friends access from device captures: the white Play Games gaming-community sheet in both themes and the Game Center friends alert on iOS.
 
 - Friends permission now waits for Allow or Deny in the platform stand-in. Add-friend and profile presentations show player screens with a way back to the game; developer controls stay on the settings page or in Debug.
