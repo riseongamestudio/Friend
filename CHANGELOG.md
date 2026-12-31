@@ -4,6 +4,8 @@ Integrators and maintainers follow [Keep a Changelog](https://keepachangelog.com
 
 ## [6.1.0] - 2026-12-31
 
+- Editor: redraw friends access from device captures: the white Play Games gaming-community sheet in both themes and the Game Center friends alert on iOS.
+
 - Friends permission now waits for Allow or Deny in the platform stand-in. Add-friend and profile presentations show player screens with a way back to the game; developer controls stay on the settings page or in Debug.
 - The settings page and `friend.simulation.set` can reset the session, complete a pending callback, and recheck permission on resume. The unused developer panel page count and layer settings are removed.
 - Depends on `com.riseon.auth` 12.0.0 and Platform stand-ins; the internal shared panel and its animation dependency are gone. Batch mode keeps immediate results.

@@ -46,9 +46,11 @@ namespace RiseOn.Friend.Editor {
             bool allowed;
             try {
                 allowed = Application.isBatchMode || await PermissionStandIn.AskAsync(new PermissionQuestion {
-                    IOSTitle = "Allow \u201c" + Application.productName + "\u201d to Access Your Friends List?",
+                    Screen = PermissionQuestion.Form.Friends,
+                    PlayerName = AuthSdk.State.Self.DisplayName,
+                    IOSTitle = "Allow \u201c" + Application.productName + "\u201d to connect you with your Game Center friends?",
                     IOSMessage = reason,
-                    AndroidTitle = "Allow <b>" + Application.productName + "</b> to access your Play Games friends list?",
+                    AndroidTitle = Application.productName + " wants access to your gaming community list",
                     AndroidIcon = StandInIcon.Mark.GooglePlay
                 }, lifetime.Token) is true;
             } catch (OperationCanceledException) when (lifetime.IsCancellationRequested) {
